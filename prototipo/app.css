@@ -1,0 +1,330 @@
+/* eazymidia · protótipo
+   Composição de tela com os tokens do Eazy Design System.
+   Nenhum hex, nenhuma folga avulsa, nenhum tamanho de fonte à mão:
+   tudo vem de assets/ds/tokens.css e assets/ds/bundle.css.
+   A única exceção é a arte do post (.art), que usa o design system da marca
+   do cliente, lido de app.js. */
+
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--shell-ground);
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-feature-settings: "rlig" 1, "calt" 1;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+p, h1, h2, h3 { margin: 0; }
+[hidden] { display: none !important; }
+
+/* casco */
+.app { height: 100vh; }
+.ez-main { display: flex; flex-direction: column; }
+.ez-screen { flex: 1; }
+.screen-foot { flex: none; padding: 0 var(--page-margin) var(--spacing); }
+@media (max-width: 1180px) { .screen-foot { padding: 0 var(--screen-margin) var(--spacing-s); } }
+
+/* símbolo do produto: ainda não existe arquivo */
+.brand-slot {
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--sidebar-glyph); height: var(--sidebar-glyph);
+  border-radius: var(--radius-s);
+  border: var(--border-width) dashed var(--field-border);
+  color: var(--text-tertiary);
+}
+
+/* grade de cartões */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--gap); }
+.grid--small { grid-template-columns: repeat(auto-fill, minmax(calc(var(--board-column) * 0.75), 1fr)); }
+
+/* cartão de post */
+.post-card { display: flex; flex-direction: column; gap: var(--spacing-m); text-align: left; }
+.post-thumb {
+  display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover;
+  border-radius: var(--radius-m); background: var(--surface-raised);
+}
+/* miniatura viva da arte (galeria, Hoje, busca) */
+.mini-art { display: grid; place-items: center; overflow: hidden; }
+.post-sheet { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--spacing-l); }
+.post-sheet-art { display: grid; place-items: center; padding: var(--spacing); border-radius: var(--radius-l); background: var(--surface-raised); }
+.post-sheet-side { display: flex; flex-direction: column; gap: var(--spacing-l); padding-left: var(--spacing-l); border-left: var(--hairline) solid var(--separator); min-width: 0; }
+.post-sheet-caption { white-space: pre-wrap; color: var(--text-secondary); }
+.post-meta { display: flex; flex-direction: column; gap: var(--text-stack-gap); }
+.post-meta .ez-cluster { margin-top: var(--spacing-xs); }
+
+/* editor */
+.editor { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
+.editor-stage {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--spacing);
+  padding: var(--spacing-l) var(--page-margin);
+  overflow: hidden;
+}
+.editor-canvas {
+  flex: 1; min-height: 0; display: grid; place-items: center;
+  border-radius: var(--radius-l); background: var(--surface-raised);
+  overflow: hidden;
+}
+.editor-rail {
+  min-height: 0; display: flex; flex-direction: column;
+  border-left: var(--hairline) solid var(--separator);
+}
+/* etapas do editor: abas numeradas, em ordem */
+.steps { flex: none; }
+.step { gap: var(--spacing-s); }
+.step-n {
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--spacing-l); height: var(--spacing-l); border-radius: 50%;
+  background: var(--accent-muted); color: var(--text-secondary);
+  font: var(--type-mechanical-emphasis); font-variant-numeric: tabular-nums;
+}
+.step-n--on { background: var(--brand); color: var(--on-brand); }
+.step-n--done { color: var(--brand-strong); }
+.rail-foot {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s);
+  padding: var(--spacing-m) var(--spacing); border-top: var(--hairline) solid var(--separator);
+}
+/* sinal da conferência, ao pé da arte */
+.conf-mark { display: inline-flex; color: var(--brand-strong); }
+.conf-mark--warn { color: var(--state-emphasis); }
+.rail-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--section-gap); padding: var(--spacing-l) var(--spacing); }
+.rail-section { display: flex; flex-direction: column; gap: var(--spacing-m); }
+.rail-section > .ez-section-label { color: var(--text-secondary); }
+@media (max-width: 1180px) {
+  .editor { grid-template-columns: minmax(0, 1fr) 340px; }
+  .editor-stage { padding: var(--spacing) var(--screen-margin); }
+}
+
+/* passo de número: dois discos e o valor */
+.stepper { display: inline-flex; align-items: center; gap: var(--spacing-xs); }
+.stepper-value { min-width: var(--composer-control); text-align: center; font: var(--type-dense); font-variant-numeric: tabular-nums; }
+
+/* discos de cor e de glifo (padrão do seletor de cor da Tag) */
+.swatches { display: flex; flex-wrap: wrap; gap: var(--spacing-s); }
+.swatch {
+  position: relative; width: var(--in-field-control); height: var(--in-field-control); border-radius: 50%;
+  border: var(--hairline) solid var(--separator-strong);
+}
+.swatch::after { content: ""; position: absolute; inset: calc((var(--in-field-control) - var(--touch-target)) / 2); }
+.swatch[aria-checked="true"] { outline: var(--focus-width) solid var(--brand-strong); outline-offset: 2px; }
+.glyphs { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--spacing-xs); }
+.glyph {
+  display: grid; place-items: center; height: var(--touch-target);
+  border-radius: var(--radius-s); color: var(--text-secondary);
+  transition: background var(--ez-quick), color var(--ez-quick);
+}
+.glyph:hover { background: var(--accent-muted); color: var(--text-primary); }
+.glyph[aria-checked="true"] { background: var(--accent-muted); color: var(--brand-strong); }
+
+/* escolha de layout e de foto */
+.choice { display: flex; flex-direction: column; gap: var(--spacing-s); text-align: left; }
+.choice-thumb {
+  display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover;
+  border-radius: var(--radius-s); background: var(--surface-raised);
+}
+.choice[aria-checked="true"] .choice-thumb { outline: var(--focus-width) solid var(--brand-strong); outline-offset: 2px; }
+.choice[disabled] { opacity: 0.4; cursor: default; }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-m); }
+.choices--two { grid-template-columns: repeat(2, 1fr); }
+
+/* área de texto dentro do trilho */
+.ez-field textarea.ez-input { min-height: calc(var(--touch-target) * 2); resize: vertical; }
+
+/* marca */
+.brand-mark { width: var(--avatar-large); height: var(--avatar-large); border-radius: var(--radius-s); flex: none; object-fit: cover; }
+.swatch-card { display: flex; flex-direction: column; gap: var(--spacing-s); }
+.swatch-card .swatch-fill { height: 72px; border-radius: var(--radius-m); border: var(--hairline) solid var(--separator); }
+.logo-tile { display: grid; place-items: center; height: 120px; border-radius: var(--radius-m); padding: var(--spacing-l); border: var(--hairline) solid var(--separator); }
+.logo-tile img { max-width: 70%; max-height: var(--spacing-xxl); }
+
+/* configurações: navegação interna e conteúdo */
+.settings { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
+.settings-nav { overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-xs); padding: var(--spacing-l) var(--spacing); border-right: var(--hairline) solid var(--separator); }
+.settings-nav .ez-nav-label { padding: var(--spacing) var(--spacing-s) var(--spacing-xs); }
+.settings-nav .ez-nav-label:first-child { padding-top: 0; }
+.settings-body { overflow-y: auto; display: flex; flex-direction: column; gap: var(--section-gap); padding: var(--page-margin); }
+.settings-body > * { max-width: 760px; }
+@media (max-width: 1180px) { .settings-body { padding: var(--screen-margin); } }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--gap); }
+.section-head h2 { font: var(--type-headline); }
+.section-head p { font: var(--type-footnote); color: var(--text-secondary); margin-top: var(--text-stack-gap); }
+
+/* uso e limite */
+.usage { display: flex; flex-direction: column; gap: var(--spacing-s); }
+.usage .ez-cluster { justify-content: space-between; }
+
+/* aviso empilhado */
+.toasts { position: fixed; right: 40px; bottom: 120px; z-index: var(--z-toast); display: flex; flex-direction: column-reverse; align-items: flex-end; gap: var(--spacing-s); }
+
+/* ------------------------------------------------------------------
+   A arte do post. Medidas em px da arte (1080 de largura); a escala vem
+   de --art-scale. Cores e fonte vêm da marca, por variáveis --m-*.
+   ------------------------------------------------------------------ */
+.art-frame { position: relative; flex: none; }
+.art {
+  position: absolute; left: 0; top: 0; width: 1080px; overflow: hidden;
+  transform-origin: 0 0; transform: scale(var(--art-scale, 0.4));
+  background: var(--m-fundo); color: var(--m-texto);
+  font-family: var(--m-fonte), sans-serif;
+}
+.art > * { position: absolute; }
+.art img.art-photo { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.art img.art-cutout { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.art svg.art-laco { inset: 0; width: 100%; height: 100%; }
+.art .art-veil { left: 0; right: 0; bottom: 0; }
+.art .art-frame-line { border-radius: 44px; border: 2px solid rgba(255, 255, 255, 0.25); }
+.art .art-logo { height: 46px; object-fit: contain; object-position: left center; }
+.art .art-title { white-space: pre-line; line-height: 1.08; letter-spacing: 0; }
+.art .art-sub { line-height: 1.4; }
+.art .art-btn { display: grid; place-items: center; width: 108px; height: 108px; border-radius: 50%; }
+.art .art-btn .ez-icon { width: 48px; height: 48px; }
+.art .art-pill { display: inline-flex; align-items: center; gap: 14px; padding: 22px 44px; border-radius: 999px; font-weight: 600; font-size: 30px; white-space: nowrap; }
+.art .art-pill .ez-icon { width: 30px; height: 30px; }
+.art .art-arrow { width: 120px; height: 40px; }
+.art .art-icon-inline .ez-icon { width: 44px; height: 44px; }
+.art .art-foot { font-size: 24px; font-weight: 500; }
+.art .art-guide { left: 0; right: 0; border-top: 2px dashed rgba(255, 255, 255, 0.35); }
+
+/* Time nas Configurações: a grade da família (eaz-conta.css) corta o nome e deixa a etiqueta de
+   duas etapas invadir a coluna do papel quando a coluna tem perto de 540 px. Aqui o papel e o
+   último acesso ficam mais estreitos e a etiqueta quebra linha. Levar para a família. */
+@container (min-width: 520px) {
+  .eaz-time-head, .eaz-time-linha { grid-template-columns: minmax(0, 1fr) 9rem 5rem var(--touch-target); }
+}
+.eaz-time .eaz-tag-mini { max-width: 100%; white-space: normal; }
+
+/* ---------- clientes e agenda ----------
+   A cor do cliente é a trilha da Agenda do design system (--agenda-pessoa-N). O bloco da semana é o
+   .ez-event do sistema; aqui ficam só as variações que o eazymidia precisa. */
+.cli { display: inline-flex; align-items: center; gap: var(--spacing-xs); min-width: 0; }
+.cli-dot { display: inline-block; flex: none; width: var(--spacing-s); height: var(--spacing-s); border-radius: 50%; }
+.ez-pill .cli-dot { margin-right: var(--spacing-xs); }
+.ag-alerta { color: var(--state-emphasis); font-weight: 500; }
+.ag-legenda { gap: var(--spacing); }
+.ag-week .ez-week-head { position: sticky; top: calc(-1 * var(--page-margin)); z-index: 2; padding-top: var(--spacing-s); background: var(--shell-card); }
+.ag-week-body { padding-top: var(--spacing-s); }
+.ag-week .ez-week-day { cursor: copy; }
+.ag-fora { background: color-mix(in oklab, var(--text-primary) 3%, transparent); cursor: default; }
+.ag-event { cursor: pointer; }
+.ag-event .ez-event-time { display: inline-flex; align-items: center; gap: var(--spacing-xs); }
+.ag-event--ideia { background: transparent; border: var(--hairline) dashed var(--text-tertiary); }
+.ag-event--feito { opacity: 0.55; }
+.ag-event--tinta { border: none; background: color-mix(in oklab, var(--text-primary) 7%, var(--surface-raised)); }
+.ag-event--atrasado { border: none; background: color-mix(in oklab, var(--status-aberto) 18%, var(--surface-raised)); }
+.ag-arrastando { opacity: 0.4; }
+.ag-alvo { background: var(--accent-muted); outline: var(--hairline) dashed var(--text-tertiary); outline-offset: -2px; }
+.ag-cell { cursor: copy; text-align: left; min-height: 112px; }
+.ag-mes-ev { cursor: pointer; border-radius: var(--radius-s); }
+.ag-mes-ev:hover span { text-decoration: underline; }
+.ag-mes-ev--feito span { color: var(--text-tertiary); text-decoration: line-through; }
+.ag-mes-ev--ideia span { color: var(--text-secondary); font-style: normal; }
+.ag-mes-ev--ideia i { background: transparent !important; box-shadow: inset 0 0 0 1px var(--text-tertiary); }
+.ag-linha { width: 100%; text-align: left; }
+.ag-linha-hora { flex: none; min-width: 5.5rem; color: var(--text-secondary); }
+.ag-feitos { cursor: pointer; color: var(--text-secondary); }
+
+/* Hoje: fila de trabalho */
+.hoje-linha { cursor: pointer; }
+.hoje-linha > .ez-button { flex: none; }
+.hoje-cliente { width: 100%; text-align: left; }
+.hoje-meta { display: flex; flex-direction: column; gap: var(--spacing-xs); flex: none; width: 9rem; }
+/* galeria: a ideia ainda sem arte */
+.post-thumb--ideia { display: grid; place-content: center; justify-items: center; gap: var(--spacing-s); border: var(--hairline) dashed var(--text-tertiary); background: transparent; color: var(--text-tertiary); }
+.ag-cell .ez-daynum { align-self: flex-start; }
+
+/* Agendado: o "confirmado" da Agenda da Eazy (brand-muted), para o selo combinar com o bloco */
+.st-agendado { background: var(--brand-muted); color: var(--text-primary); }
+.ag-week .ez-week-day.ag-passado, .ag-cell.ag-passado { cursor: default; }
+
+/* ---------- página do cliente (aprovação por link): fora do casco, uma coluna ---------- */
+body.fora .ez-sidebar { display: none; }
+body.fora .ez-main { margin-left: var(--shell-inset); }
+.aprov { align-items: center; }
+.aprov > * { flex: none; width: 100%; max-width: 560px; }
+.aprov-topo { display: flex; align-items: center; gap: var(--spacing-m); }
+.aprov-card { display: flex; flex-direction: column; gap: var(--spacing); }
+.aprov-arte { display: grid; place-items: center; min-height: var(--touch-target); padding: var(--spacing-s); border-radius: var(--radius-m); background: var(--surface-raised); }
+.aprov-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s); }
+.aprov-pe { text-align: center; }
+.aprov-aviso { align-items: flex-start; flex-wrap: wrap; }
+.aprov-aviso > span { flex: 1 1 12rem; white-space: normal; }
+
+/* ---------- galeria: seleção e ações em lote ----------
+   Caixa quadrada do Check para selecionar em lote; o cartão marcado ganha o anel de 2px em
+   brand-strong (BoardCard: "Selecionado em lote"). A barra fica presa no alto da lista. */
+.post-card { position: relative; cursor: pointer; }
+.post-check { position: absolute; top: var(--spacing-s); left: var(--spacing-s); z-index: 1; border-radius: var(--radius-s); background: color-mix(in oklab, var(--surface-floating) 88%, transparent); opacity: 0; transition: opacity var(--ez-quick); }
+.post-card:hover .post-check, .post-card:focus-within .post-check, .grid--sel .post-check { opacity: 1; }
+.post-check[aria-checked="true"] { color: var(--on-accent); }
+.post-card[aria-selected="true"] { outline: 2px solid var(--brand-strong); outline-offset: 0; }
+.grid--sel .post-card:hover { background: var(--accent-muted); }
+.lote-bar { position: sticky; top: calc(-1 * var(--page-margin) + var(--spacing-s)); z-index: 3; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--spacing-s); padding: var(--spacing-s) var(--spacing-m); border: var(--hairline) solid var(--separator-strong); }
+.lote-conta { gap: var(--spacing-s); }
+.lote-acoes { gap: var(--spacing-s); }
+.lote-n { margin-left: var(--spacing-xs); opacity: 0.7; }
+.lote-rol { max-height: 300px; overflow-y: auto; }
+.lote-quando { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.lote-antes { text-decoration: line-through; }
+
+/* ---------- cadastro do cliente ---------- */
+.cor-linha { display: flex; align-items: flex-start; gap: var(--spacing-m); }
+.cor-linha .cor-input { margin-top: 2px; }
+.cor-input { flex: none; cursor: pointer; overflow: hidden; }
+.cor-input input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cor-hex { width: 6.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.cor-par { flex: none; display: grid; place-items: center; width: var(--touch-target); height: var(--in-field-control); border-radius: var(--radius-s); border: var(--hairline) solid var(--separator); font: var(--type-dense); font-weight: 600; }
+.cor-medidas { display: flex; flex-wrap: wrap; gap: var(--spacing-s); }
+.modelo-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s); }
+.modelo-item { position: relative; }
+.modelo-item img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-s); background: var(--surface-raised); }
+.modelo-x { position: absolute; top: var(--spacing-xs); right: var(--spacing-xs); background: var(--surface-floating); }
+.modelo-grande { display: block; width: 100%; border-radius: var(--radius-m); border: var(--hairline) solid var(--separator); }
+.cad-logo { height: 84px; padding: var(--spacing-m); }
+.cad-logo img { max-width: 86%; max-height: 100%; }
+.fonte-op { display: flex; flex-direction: column; gap: var(--text-stack-gap); width: 100%; text-align: left; padding: var(--spacing-m) var(--spacing); }
+.fonte-op[aria-checked="true"] { outline: var(--focus-width) solid var(--brand-strong); outline-offset: -1px; }
+.fonte-aa { font-size: var(--icon-medium); font-weight: 700; line-height: 1.15; }
+.choice[role="checkbox"][aria-checked="false"] .choice-thumb { opacity: 0.45; }
+.cor-linha .eaz-linhas > span { white-space: normal; }
+
+/* ---------- prova do design system: a folha de artes de teste ---------- */
+.prova-folha { display: block; place-items: start stretch; overflow-y: auto; padding: var(--spacing); }
+.prova-grade { width: 100%; justify-self: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--spacing-m); align-items: end; }
+.prova-item { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xs); padding: var(--spacing-s); border-radius: var(--radius-m); text-align: center; transition: background var(--ez-quick); }
+.prova-item:hover { background: var(--accent-muted); }
+.prova-item[aria-selected="true"] { outline: 2px solid var(--brand-strong); outline-offset: 0; }
+.prova-rot { display: inline-flex; align-items: center; gap: var(--spacing-xs); margin-top: var(--spacing-xs); }
+.prova-neutro { color: var(--text-tertiary); }
+.prova-grande { display: grid; place-items: center; padding: var(--spacing-s); border-radius: var(--radius-m); background: var(--surface-raised); }
+.prova-vazia { max-width: 440px; }
+.aprov-acoes .ez-pill { justify-content: center; }
+
+/* famílias de estrutura: quatro escolhas lado a lado no cadastro */
+.choices--quatro { grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s); }
+.choice[role="radio"][aria-checked="false"] .choice-thumb { opacity: 0.6; }
+
+/* tipos de post: os três campos do preço lado a lado */
+.preco-campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s); }
+.preco-campos .ez-field { gap: var(--spacing-xs); }
+
+/* acabamento: a foto em preto e branco ou em duas cores; logo e adesivo ficam de fora */
+.art[data-tom] img { filter: grayscale(1) contrast(1.08); }
+/* em duas cores a foto clareia antes de receber a cor, senão foto escura vira mancha */
+.art[data-tom="duotom"] img { filter: grayscale(1) brightness(1.5) contrast(1.12); }
+.art[data-tom="duotom"] img.art-cutout { filter: grayscale(1) contrast(1.08); }
+.art[data-tom] img.art-logo, .art[data-tom] img[data-logo], .art[data-tom] img[data-adesivo] { filter: none; }
+.glyphs--adesivo .glyph { height: calc(var(--touch-target) * 1.4); }
+.glyphs--adesivo .glyph img { width: 70%; height: 70%; object-fit: contain; }
+.modelo-item--adesivo img { object-fit: contain; aspect-ratio: 1; padding: var(--spacing-s); }
+
+/* a leitura de cada modelo, embaixo da miniatura */
+.modelo-lido { display: block; margin-top: var(--spacing-xs); line-height: 1.3; }
+.leitura .ez-setting { align-items: flex-start; }
+.leitura .ez-tag { flex: none; }
+
+/* modelos gerados por cliente: o desenho vem do pacote do cliente (CSS próprio, sob .pk-<id>) */
+.art .pk { position: absolute; inset: 0; overflow: hidden; }
+.art .pk, .art .pk * { box-sizing: border-box; }
+.art .pk em { font-style: normal; }
+.art .pk img { display: block; }
+.art .pk [data-fit] { overflow: hidden; }
+.choice-thumb--arte { aspect-ratio: 4 / 5; }

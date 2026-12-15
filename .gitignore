@@ -1,0 +1,13 @@
+# material dos clientes (logos, fotos, referências de terceiros)
+marcas/
+prototipo/assets/marcas/
+# resultados dos testes com o Gemini (trazem referências dos clientes)
+prototipo/teste-gemini/
+teste-gemini/saida*/
+# chaves
+.env
+*.env
+!.env.exemplo
+# sistema
+.DS_Store
+node_modules/

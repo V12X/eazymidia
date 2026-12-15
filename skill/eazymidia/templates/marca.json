@@ -1,0 +1,20 @@
+{
+  "id": "nome-da-marca",
+  "nome": "Nome da Marca",
+  "segmento": "",
+  "site": "",
+  "cores": [
+    { "k": "primaria", "hex": "#000000", "nome": "Nome da cor", "papel": "onde ela entra" }
+  ],
+  "fontes": {
+    "titulo": "Família do título",
+    "texto": "Família da segunda voz",
+    "outras": [],
+    "url": "https://fonts.googleapis.com/css2?family=...&display=swap",
+    "arquivos": [],
+    "propostas": [
+      { "titulo": "Opção 1 de título", "texto": "Opção 1 de texto", "url": "https://fonts.googleapis.com/css2?family=...&display=swap", "pesoTitulo": 800, "caixaAlta": false }
+    ]
+  },
+  "logo": { "arquivo": "logo/logo.png" }
+}

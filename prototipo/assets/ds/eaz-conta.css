@@ -1,0 +1,179 @@
+/* Configurações da família Eazy: cópia de eazyprospect/src/styles/eaz-conta.css (grade única, 01/12/2026).
+   Não editar aqui sem levar a mudança para os outros produtos. */
+/* ── Conta, Time, Segurança e Alertas (no desenho do Eazyleads) ───────────── */
+
+.eaz-truncar { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eaz-min0 { min-width: 0; }
+.eaz-centro { justify-content: center; align-self: center; }
+.eaz-fim { display: flex; justify-content: flex-end; gap: var(--spacing-s); }
+.eaz-quebrar { overflow-wrap: anywhere; }
+.eaz-codigo-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+
+/* Duas colunas: as pessoas à esquerda, a empresa à direita. */
+.eaz-conta-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--section-gap); align-items: start; }
+@media (min-width: 1280px) { .eaz-conta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.eaz-conta-col { display: flex; flex-direction: column; gap: var(--section-gap); min-width: 0; }
+
+.eaz-secao { display: flex; flex-direction: column; gap: var(--spacing-s); min-width: 0; }
+.eaz-secao-titulo { font: var(--type-headline); padding-bottom: var(--spacing-s); margin-bottom: var(--spacing-s); border-bottom: var(--hairline) solid var(--separator); }
+
+/* Linhas da lista agrupada: rótulo e dica à esquerda, a seta à direita. */
+.eaz-linha { display: flex; align-items: center; gap: var(--spacing); padding: var(--spacing); color: inherit; text-decoration: none; }
+.eaz-linha-titulo { font: var(--type-body); color: var(--text-primary); }
+.eaz-linha-dica { font: var(--type-footnote); color: var(--text-tertiary); }
+.eaz-linha-meta { font: var(--type-footnote); font-weight: 500; color: var(--text-secondary); }
+.eaz-linha .ez-row-caret, .eaz-cartao-perfil .ez-row-caret { color: var(--text-tertiary); flex: none; }
+
+/* Cartão do perfil: o rosto de 64, o nome e o e-mail · papel. */
+.eaz-cartao-perfil { display: flex; align-items: center; gap: var(--spacing); padding: var(--spacing-l); color: inherit; text-decoration: none; transition: background var(--duration-fast, 120ms); }
+.eaz-cartao-perfil:hover { background: var(--accent-muted); }
+
+/* Entrar com um convite e Convidar alguém: texto à esquerda, controle à direita. */
+.eaz-convite-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing); padding: var(--spacing); }
+.eaz-convite-texto { flex: 1; min-width: 12rem; display: flex; flex-direction: column; gap: var(--text-stack-gap); }
+.eaz-convite-acao { display: flex; align-items: center; gap: var(--spacing-m); }
+.eaz-codigo-input { inline-size: 9.5rem; border-radius: var(--radius-pill); text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.15em; }
+.eaz-botao-redondo, .eaz-botao-criar { inline-size: var(--touch-target); block-size: var(--touch-target); border-radius: var(--radius-pill); flex: none; }
+.eaz-botao-redondo { background: var(--accent); color: var(--on-accent); }
+.eaz-botao-redondo:disabled { opacity: 0.4; }
+.eaz-botao-criar { background: var(--accent); color: var(--on-accent); }
+
+/* Folha de convite. */
+.eaz-sheet-foot-split { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s); inline-size: 100%; }
+.eaz-codigo-gerado { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-m); padding: var(--spacing-l) var(--spacing); border-radius: var(--radius-l); background: var(--accent-muted); border: var(--hairline) solid var(--separator); text-align: center; }
+.eaz-codigo-grande { font: var(--type-display); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.18em; user-select: all; }
+.eaz-codigo-aberto { display: flex; align-items: center; gap: var(--spacing-m); padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing); }
+
+/* Time: Nome · Papel · Último acesso · X. */
+.eaz-time { display: flex; flex-direction: column; container-type: inline-size; }
+.eaz-time-head, .eaz-time-linha { display: grid; grid-template-columns: minmax(0, 1fr) 7rem var(--touch-target); align-items: center; gap: var(--spacing-m); padding-inline: var(--spacing); }
+.eaz-time-head { font: var(--type-footnote); color: var(--text-tertiary); padding-block: var(--spacing-s); border-bottom: var(--hairline) solid var(--separator); }
+.eaz-time-lista { list-style: none; margin: 0; padding: 0; }
+.eaz-time-linha { padding-block: var(--spacing-m); }
+.eaz-time-linha + .eaz-time-linha { border-top: var(--hairline) solid var(--separator); }
+.eaz-time-pessoa { display: flex; align-items: center; gap: var(--spacing-m); min-width: 0; }
+.eaz-time-avatar { flex: none; box-shadow: 0 0 0 var(--avatar-ring) var(--brand-muted); }
+.eaz-time-nome { font: var(--type-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eaz-time-col-papel { display: none; min-width: 0; }
+.eaz-time-col-acesso { text-align: right; white-space: nowrap; }
+.eaz-papel-fixo { padding-inline: var(--spacing-m); }
+.eaz-papel-select { inline-size: 100%; }
+@container (min-width: 520px) {
+  .eaz-time-head, .eaz-time-linha { grid-template-columns: minmax(0, 1fr) 10.5rem 7rem var(--touch-target); }
+  .eaz-time-col-papel { display: block; }
+  .eaz-so-estreito { display: none; }
+}
+
+/* Cabeça das telas de dentro. */
+.eaz-tela-head { display: flex; flex-direction: column; gap: var(--spacing-s); }
+.eaz-voltar { align-self: flex-start; margin-inline-start: calc(-1 * var(--spacing-s)); }
+.eaz-tela-titulo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing); }
+
+/* Perfil. */
+.eaz-perfil-foto { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing); }
+
+/* Segurança. */
+.eaz-seg-head { display: flex; align-items: flex-start; gap: var(--spacing); }
+.eaz-seg-sub { padding-top: var(--spacing); border-top: var(--hairline) solid var(--separator); }
+.eaz-tag-ok { background: var(--brand-muted); color: var(--brand); box-shadow: none; }
+.eaz-codigos-recuperacao { display: flex; flex-direction: column; gap: var(--spacing-m); }
+.eaz-codigos-grade { list-style: none; margin: 0; padding: var(--spacing); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s) var(--spacing-l); border-radius: var(--radius-m); background: var(--surface-block); border: var(--hairline) solid var(--separator); font: var(--type-callout); }
+.eaz-passos { margin: 0; padding-inline-start: var(--spacing-l); display: flex; flex-direction: column; gap: var(--spacing-xs); font: var(--type-callout); color: var(--text-secondary); }
+.eaz-qr { display: grid; place-items: center; }
+.eaz-qr img { border-radius: var(--radius-m); background: #ffffff; padding: var(--spacing-s); }
+.eaz-qr-vazio { inline-size: 184px; block-size: 184px; border-radius: var(--radius-m); }
+.eaz-otp { text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.4em; font-size: 1.25rem; }
+
+/* Alertas. */
+.eaz-aparelho-head { display: flex; align-items: flex-start; gap: var(--spacing-m); color: var(--text-tertiary); }
+.eaz-aparelho-head .eaz-linha-dica { color: var(--text-secondary); }
+.eaz-aparelho-nota { padding-top: var(--spacing-m); border-top: var(--hairline) solid var(--separator); }
+.eaz-notif-linha { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem 6.5rem; align-items: center; gap: var(--spacing-m); padding: var(--spacing-m) var(--spacing); }
+.eaz-notif-linha + .eaz-notif-linha { border-top: var(--hairline) solid var(--separator); }
+.eaz-notif-head { font: var(--type-footnote); color: var(--text-tertiary); }
+.eaz-notif-head > span:not(:first-child), .eaz-notif-switch { justify-self: center; text-align: center; }
+.eaz-lista-simples { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s); font: var(--type-callout); color: var(--text-secondary); }
+.eaz-lista-simples li { display: flex; align-items: flex-start; gap: var(--spacing-s); }
+.eaz-lista-simples .ez-icon { color: var(--brand); flex: none; margin-top: 2px; }
+
+/* Menu da conta: rótulo de grupo e largura para os nomes das empresas. */
+.eaz-account-menu { min-inline-size: 15rem; }
+.eaz-menu-label { display: block; padding: var(--spacing-xs) var(--spacing-m); }
+
+/* Avisos na tela: no alto, à direita, para não brigar com os avisos de ação no pé. */
+.eaz-toasts--avisos { top: calc(var(--spacing-xl) + var(--spacing-s)); bottom: auto; }
+@media (max-width: 767px) { .eaz-toasts--avisos { top: calc(var(--touch-target) + var(--spacing-s)); bottom: auto; } }
+.eaz-tag-mini { align-self: flex-start; font: var(--type-footnote); }
+.eaz-politica { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing); }
+@media (min-width: 640px) { .eaz-politica { grid-template-columns: minmax(0, 1fr) 9rem; } }
+
+/* Plano e uso. */
+.eaz-plano-topo { display: flex; flex-direction: column; gap: var(--text-stack-gap); padding: var(--spacing); border-bottom: var(--hairline) solid var(--separator); }
+.eaz-plano-metricas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing); padding: var(--spacing); }
+@media (min-width: 640px) { .eaz-plano-metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing) var(--spacing-l); } }
+.eaz-metrica { display: flex; flex-direction: column; gap: var(--spacing-xs); min-width: 0; }
+.eaz-metrica-rotulo { font: var(--type-callout); color: var(--text-secondary); }
+.eaz-metrica-valor { font: var(--type-body-emphasis); }
+.eaz-metrica-dica { font: var(--type-footnote); color: var(--text-tertiary); }
+.eaz-plano-rodape { border-top: var(--hairline) solid var(--separator); }
+
+/* Preferências: rótulo à esquerda, o controle à direita. */
+.eaz-pref { padding: var(--spacing-m) var(--spacing); gap: var(--spacing); }
+.eaz-pref + .eaz-pref { border-top: var(--hairline) solid var(--separator); }
+
+/* Avançado: nasce fechado, com a frase de para quem ele é. */
+.eaz-avancado { display: flex; flex-direction: column; gap: var(--spacing-s); }
+.eaz-avancado-resumo { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: var(--spacing-xs); padding-bottom: var(--spacing-s); margin-bottom: var(--spacing-s); border-bottom: var(--hairline) solid var(--separator); }
+.eaz-avancado-resumo::-webkit-details-marker { display: none; }
+.eaz-avancado-titulo { display: inline-flex; align-items: center; gap: var(--spacing-xs); font: var(--type-headline); }
+.eaz-avancado-seta { color: var(--text-tertiary); transition: transform var(--duration-fast, 120ms); }
+.eaz-avancado[open] .eaz-avancado-seta { transform: rotate(90deg); }
+.eaz-avancado-aviso { display: inline-flex; align-items: center; gap: var(--spacing-xs); }
+
+/* Histórico de ações. */
+.eaz-historico-filtros { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing); }
+@media (min-width: 640px) { .eaz-historico-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.eaz-historico-dia { text-transform: none; }
+.eaz-historico-linha { align-items: flex-start; }
+.eaz-historico-avatar { flex: none; }
+.eaz-historico-frase { font: var(--type-callout); color: var(--text-primary); overflow-wrap: anywhere; }
+.eaz-historico-meta { display: inline-flex; align-items: center; gap: var(--spacing-xs); }
+
+/* Plano: os quatro cartões de upgrade, o mesmo desenho do Eazyleads e do Eazyspace. */
+.eaz-planos { gap: var(--spacing-l); }
+.eaz-planos-resumo { display: flex; flex-direction: column; gap: var(--spacing-s); }
+.eaz-planos-resumo .eaz-plano-metricas { padding: var(--spacing-s) 0 0; }
+@media (min-width: 900px) { .eaz-planos-resumo .eaz-plano-metricas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.eaz-planos-ciclo { align-self: flex-start; }
+.eaz-planos-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--spacing-m); align-items: stretch; }
+.eaz-plano { display: flex; flex-direction: column; gap: var(--spacing-s); min-width: 0; padding: var(--spacing-m); background: var(--surface-block); border: var(--hairline) solid var(--separator); border-radius: var(--radius-l); }
+.eaz-plano--destaque { border: 2px solid var(--accent); }
+.eaz-plano--atual { background: var(--accent-muted); }
+.eaz-plano-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s); flex-wrap: wrap; min-height: var(--icon-medium); }
+.eaz-plano-nome { font: var(--type-body-emphasis); margin: 0; }
+.eaz-plano-preco { font: var(--type-title); margin: 0; line-height: 1.2; }
+.eaz-plano-sub { font: var(--type-footnote); color: var(--text-secondary); margin: 0; min-height: 1.2em; }
+.eaz-plano-caixa { display: flex; flex-direction: column; gap: 2px; padding: var(--spacing-s); border-radius: var(--radius-m); background: var(--surface-raised); }
+.eaz-plano-caixa-t { font: var(--type-callout); font-weight: 500; }
+.eaz-plano-caixa-s { font: var(--type-footnote); color: var(--text-secondary); }
+.eaz-plano-lista { list-style: none; margin: var(--spacing-xs) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-xs); font: var(--type-callout); }
+.eaz-plano-lista strong { font-weight: 600; }
+.eaz-plano-acao { margin-top: auto; padding-top: var(--spacing-s); }
+.eaz-compra { display: flex; flex-direction: column; gap: var(--spacing-m); max-width: 36rem; }
+.eaz-compra-linha { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-m); }
+.eaz-compra-rotulo { display: flex; flex-direction: column; gap: 2px; font: var(--type-callout); }
+.eaz-compra-n { min-width: 2ch; text-align: center; font: var(--type-body-emphasis); }
+.eaz-compra-campos { display: flex; flex-direction: column; gap: var(--spacing-s); }
+.eaz-compra-total { display: flex; align-items: baseline; justify-content: space-between; padding-top: var(--spacing-s); border-top: var(--hairline) solid var(--separator); }
+.eaz-compra-total small { font: var(--type-footnote); color: var(--text-secondary); font-weight: 400; }
+
+/* A troca de empresa no topo da lateral (grade única da família, 01/12/2026). */
+.eaz-brand-troca { border: 0; background: none; cursor: pointer; text-align: start; font: inherit; color: inherit; }
+.eaz-brand-seta { color: var(--text-tertiary); flex: none; }
+.ez-sidebar--collapsed .eaz-brand-seta { display: none; }
+.eaz-empresas-menu { min-inline-size: 15rem; }
+
+/* Peças da casca que as Configurações usam (eazyprospect/src/app/globals.css e styles/eaz-sistema.css). */
+.eaz-linhas { display: flex; flex-direction: column; gap: var(--text-stack-gap); }
+.eaz-gap-xs { gap: var(--spacing-xs); }
+.eaz-cfg { display: flex; flex-direction: column; gap: var(--section-gap); min-width: 0; }

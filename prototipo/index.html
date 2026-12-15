@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eazymidia · protótipo</title>
+<script>try{var t=localStorage.getItem('eazymidia-tema')||'dark';document.documentElement.dataset.theme=t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){}</script>
+<link rel="stylesheet" href="assets/ds/tokens.css">
+<link rel="stylesheet" href="assets/ds/bundle.css">
+<link rel="stylesheet" href="assets/ds/eaz-conta.css?v=1">
+<link rel="stylesheet" href="app.css?v=38">
+<!-- Fontes das marcas dos clientes: só a arte do post usa. A interface é Inter, versionada. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=Bebas+Neue&family=DM+Serif+Display&display=swap">
+</head>
+<body>
+<div class="ez-shell app">
+  <nav class="ez-sidebar" aria-label="Principal">
+    <button class="ez-sidebar-brand" type="button" data-act="trocar-empresa" title="Trocar de empresa">
+      <span class="brand-slot" role="img" aria-label="Símbolo do eazymidia, ainda a desenhar"><i class="ez-icon ez-icon--image-square" aria-hidden="true"></i></span>
+      <span class="ez-sidebar-brand-name">V12X</span>
+      <i class="ez-icon ez-icon--caret-down" aria-hidden="true"></i>
+    </button>
+    <div class="ez-nav-group" id="nav-main"></div>
+    <span class="ez-sidebar-spacer"></span>
+    <div class="ez-nav-group" id="nav-quiet"></div>
+    <div class="ez-account-rule"></div>
+    <button class="ez-account" type="button" data-go="#/config/perfil"><span class="ez-avatar ez-avatar--large">T</span><span class="ez-account-text"><span class="ez-account-name">Turra</span><span class="ez-account-role">Administrador</span></span></button>
+  </nav>
+  <main class="ez-main" id="main"></main>
+</div>
+<div id="overlay-root"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="app.js?v=53"></script>
+<script src="settings.js?v=11"></script>
+<!-- pacotes dos clientes com modelos gerados das referências -->
+<script src="assets/marcas/jet/pacote.js?v=8"></script>
+<script>App.start();</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "modelo": "3b",
+  "formatos": ["4:5"],
+  "valores": {
+    "titulo": "Texto com\nquebra de linha e *ênfase*",
+    "campo_que_nao_entra": "",
+    "opcao_liga_desliga": true
+  },
+  "fotos": { "foto": "chave-da-foto-em-fotos" }
+}
