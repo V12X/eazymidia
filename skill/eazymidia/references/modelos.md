@@ -98,6 +98,14 @@ Todo bloco de texto de campo leva `data-campo="k"` e `data-fit="MÍNIMO"`:
 - Campo lista sem `data-fit` (uma lista de itens) leva `data-campo` no elemento que envolve os itens, para a conferência medir a posição dele.
 - Bloco que sangra a borda ou passa por cima de outro **de propósito** leva `data-livre`. Sem isso a conferência trata como defeito.
 
+## Ícones
+
+Se a marca tem família de ícones (`design-system.md`, seção 7), todo ícone de modelo sai dela. Nunca desenhe um ícone à mão nem misture famílias.
+
+1. Copie o SVG de cada ícone que o modelo usa, do pacote oficial da família, para `<projeto>/icones/<nome>.svg`. Família de uso livre (Lucide, Phosphor, Tabler, Material Symbols) pode ser baixada do site oficial dela; família paga ou da própria marca, só com o arquivo que o usuário enviar.
+2. No HTML do modelo, escreva o ícone como `<svg>` dentro do desenho, com o `viewBox` e os `path` do arquivo, e a cor por `currentColor`. Espessura e tamanho seguem o que o sistema diz.
+3. O ícone é parte do desenho do modelo. Se um post precisa de outro ícone, isso é uma variação nova do modelo.
+
 ## O arquivo .json do modelo
 
 ```json

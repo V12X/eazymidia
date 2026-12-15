@@ -4,14 +4,15 @@ Quem usa a skill quer cadastrar um cliente uma vez e depois pedir posts sem pens
 
 ## Regras de pergunta
 
-1. **Não pergunte o que dá para ler.** Antes de perguntar, veja o que o pedido, as referências, a pasta do cliente e o comando `modelos` já dizem.
-2. **Uma rodada só.** Junte o que falta e pergunte de uma vez, no máximo quatro perguntas. Se ainda faltar algo depois, siga com o que tem e marque como pendência.
+1. **Não pergunte o que dá para ler.** Antes de perguntar, veja o que o pedido, as referências, a pasta do cliente e o comando `modelos` já dizem. A exceção é o que a marca já definiu: isso se pergunta antes (regra 9).
+2. **Poucas rodadas.** Junte o que falta e pergunte de uma vez, no máximo quatro perguntas por rodada. O cadastro tem duas rodadas (o que a marca já tem; o que o material não responde) e um de acordo na direção. Fora isso, uma rodada. Se ainda faltar algo depois, siga com o que tem e marque como pendência.
 3. **Pergunta com opções.** Use `AskUserQuestion` com duas a quatro opções, a recomendada primeiro. A pessoa escolhe com um clique e sempre pode escrever outra coisa.
 4. **Mostre antes de perguntar.** Aprovação se pede com a folha na tela (o catálogo, a arte), nunca com uma descrição.
 5. **Palavras do cliente.** Diga "modelo", "variação", "foto", "texto". Não diga campo, JSON, variável, `data-fit`, nome de arquivo ou de comando. O caminho de um arquivo só aparece quando a pessoa precisa abri-lo.
 6. **Modelo se chama pelo número, variação pela letra.** "Modelo 3", "3b". O nome vem junto na primeira vez ("modelo 3, Pergunta em faixas").
 7. **Diga em que etapa está e o que vem depois**, em uma linha, a cada parada.
 8. **Um pedido de decisão por vez**, na última linha da mensagem.
+9. **A marca é do usuário.** O que ele já definiu (fonte, cor, ícone, manual) e a vibe que ele quer passar se perguntam antes de você ler, medir ou propor. Nunca troque o que ele informou por uma escolha sua.
 
 ## Abertura
 
@@ -26,8 +27,8 @@ Daí em diante, cada resposta leva ao próximo passo, sempre com uma linha dizen
 **Criar novo projeto**
 
 1. Pergunte, em texto: "Qual o nome do projeto e o que ele faz? Se tiver site ou @, manda junto."
-2. Com o nome, olhe a pasta da sessão e diga o que achou: "Achei 11 artes em MODELOS e a logo em BRAND. Vou criar a pasta **eazyleads/** aqui dentro e salvar tudo nela."
-3. Peça só o que faltou (o pedido de material abaixo) e faça a rodada de perguntas da Etapa 1.
+2. Com o nome, veja só os nomes das pastas e arquivos da sessão (sem abrir nem ler) e faça a Rodada 1 abaixo. Diga numa linha o que viu: "Vi as pastas BRAND, SITE e MODELOS. Vou criar **eazyleads/** aqui dentro e salvar tudo nela."
+3. Siga a Etapa 1 abaixo, na ordem.
 
 **Criar novo post**
 
@@ -41,33 +42,56 @@ Daí em diante, cada resposta leva ao próximo passo, sempre com uma linha dizen
 
 ## Etapa 1: cadastrar o cliente
 
-**Pedido de material**, em uma mensagem só:
+A ordem importa: primeiro o que o usuário já tem e quer, depois a sua leitura. Você só lê, mede e propõe depois da Rodada 1.
 
-> Para cadastrar, preciso de:
-> 1. o nome do cliente e o que ele faz;
-> 2. as artes de referência (de 5 a 20);
-> 3. a logo, em PNG de fundo transparente;
-> 4. o site ou o @, se tiver.
->
-> Pode pôr tudo nesta pasta ou mandar o caminho de outra. O que eu criar fica salvo na pasta do projeto, aqui dentro. Se as fontes da marca existirem em arquivo, mande também.
-
-Se a pasta já tem o material, não peça de novo: diga o que achou nela e peça só o que falta.
-
-**Perguntas depois de olhar o material** (só as que as referências não respondem):
+**Rodada 1: o que a marca já tem** (logo depois do nome, antes de ler qualquer material):
 
 | Pergunta | Opções |
 |---|---|
-| Essas referências são do próprio cliente ou de outras marcas que ele gosta? | São dele · São de outras marcas, como inspiração · Tem das duas |
-| Que tipos de post ele publica? (várias) | Promoção e oferta · Dica e conteúdo · Institucional e bastidor · Depoimento e resultado |
+| O que a marca já tem definido? (várias) | Fontes · Cores oficiais · Família de ícones · Manual ou design system |
+| De onde vem a vibe que os posts devem passar? (várias) | O site · O Instagram · O app ou produto · As referências desta pasta |
+| As referências são da própria marca ou de outras, como inspiração? | São dela · São de outras marcas · Tem das duas |
+
+Na mensagem seguinte, peça de uma vez o valor ou o arquivo de cada coisa marcada, e o que falta do material:
+
+> Me passa o que você já tem:
+> - **fontes**: o nome de cada uma (título e texto) ou os arquivos;
+> - **cores**: os hex, e qual é a principal;
+> - **ícones**: a família (por exemplo Lucide, Phosphor, Material Symbols) e o estilo, se tiver (linha, preenchido);
+> - **manual**: onde está o arquivo;
+> - **vibe**: o endereço do site ou do perfil, e se quiser, em poucas palavras o que os posts devem passar.
+>
+> Se estiver numa pasta daqui, é só dizer qual. O que eu criar fica salvo na pasta do projeto, aqui dentro.
+
+Só a parte que se aplica entra na mensagem. Se a pessoa não tem nada definido, diga que você propõe e ela aprova na amostra.
+
+**Pedido de material**, se ainda faltar: as artes de referência (de 5 a 20), a logo em PNG de fundo transparente, o site ou o @. Se a pasta já tem o material, não peça de novo: diga o que achou nela.
+
+**Rodada 2: o que o material não responde** (depois de ler as referências e as fontes da vibe; só as que faltam):
+
+| Pergunta | Opções |
+|---|---|
+| Para quem a marca fala? | as opções que o material sugerir |
+| Que tipos de post ela publica? (várias) | Promoção e oferta · Dica e conteúdo · Institucional e bastidor · Depoimento e resultado |
 | De onde vêm as fotos? | Fotos reais do negócio · Geradas no estilo das referências · As duas |
 | Em que formatos? (várias) | Feed 4:5 · Quadrado · Story |
 
-**Aprovação do sistema.** Mostre a amostra do sistema (a folha com as cores, a logo sobre cada cor e as propostas de fonte numeradas, escritas com uma frase do cliente). Abaixo dela, o plano de modelos (nome, de qual referência sai, para que serve) e o que ficou como suposição. Depois pergunte, uma coisa por vez:
+**Direção** (antes de escrever o sistema). Mostre, em poucas linhas:
+
+> **Identidade:** Fraunces no título e Inter no texto, vinho e creme, ícones Phosphor em linha (o que você me passou).
+> **Vibe:** do site: quente, artesanal, fotos de perto com luz de manhã, frases curtas e carinhosas.
+> **Das referências:** só a estrutura: título grande sobre foto, faixa com o preço, lista de itens em cartão.
+> **Modelos:** uns 7, um por desenho das referências.
+
+E pergunte: "É esse o rumo?" · Pode montar · Quero ajustar. Só escreva o sistema com o "pode montar". Se a pessoa ajustar, corrija o resumo e mostre de novo.
+
+**Aprovação do sistema.** Mostre a amostra do sistema (a folha com as cores, a logo sobre cada cor e as fontes, escritas com uma frase do cliente: as que ele informou, ou as propostas numeradas). Abaixo dela, o plano de modelos (nome, de qual referência sai, para que serve) e o que ficou como suposição. Depois pergunte, uma coisa por vez:
 
 | Pergunta | Opções |
 |---|---|
 | As cores estão certas? | Estão · Tenho os valores oficiais · Uma delas está errada |
-| Qual das propostas de fonte? (pelo número da amostra) | Proposta 1 · Proposta 2 · Proposta 3 · Vou enviar os arquivos da marca |
+| Qual das propostas de fonte? (só se a marca não tinha fonte; pelo número da amostra) | Proposta 1 · Proposta 2 · Proposta 3 · Vou enviar os arquivos da marca |
+| As fontes ficaram certas? (se a marca já tinha fonte) | Estão · O peso do título está errado · Saiu outra fonte |
 | O plano de modelos cobre o que ele publica? | Cobre, pode criar · Falta um tipo de post · Tire um deles |
 
 Com o sistema aprovado, registre e diga: "Sistema aprovado. Próxima etapa: criar os N modelos. Eu mostro todos juntos, numerados, quando estiverem conferidos."

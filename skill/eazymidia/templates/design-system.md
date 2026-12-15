@@ -14,6 +14,8 @@ Origem de cada fato: **medido** (script), **visto N/M** (em N dos M exemplos), *
 - Formatos que usa:
 - Tipos de post:
 - De onde vêm as imagens: fotos reais | geradas | as duas
+- O que a marca já tinha (informado pelo usuário): fontes | cores | ícones | manual | nada
+- Vibe: {três a cinco palavras e uma frase} · de onde vem: {site, perfil, app, referências}
 
 ## 2. Cores
 
@@ -82,6 +84,8 @@ O que ficou de fora, e por quê:
 
 | Elemento | Descrição | Onde entra | Origem |
 |---|---|---|---|
+
+Ícones: família {Lucide, Phosphor, Material Symbols…} · estilo {linha, preenchido} · espessura {px} · cor {papel} · origem {informado | suposto}. Os SVG usados estão em `icones/`.
 
 ## 8. Voz e texto
 

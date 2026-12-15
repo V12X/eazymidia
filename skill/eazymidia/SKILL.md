@@ -74,49 +74,63 @@ A conversa começa simples e vai guiando, como em `references/conversa.md`, "Abe
 | O cliente tem | Vá para |
 |---|---|
 | nada, ou só as referências | Etapa 1 |
-| o sistema escrito, mas não aprovado | Etapa 1, passo 6 |
+| o sistema escrito, mas não aprovado | Etapa 1, passo 7 |
 | o sistema aprovado e nenhum modelo aprovado | Etapa 2 |
 | ao menos um modelo aprovado | Etapa 3 (ou Etapa 2, se ele pedir modelo novo ou quiser aprovar os que faltam) |
 
 Um briefing de post para cliente sem modelo aprovado não vira arte improvisada: diga em que etapa o cliente está e continue dela.
 
-Cliente com `design-system.md` mas sem `marca.json` nem `modelos/` foi cadastrado no método antigo: complete a Etapa 1 a partir do passo 5, com as referências que já estão em `exemplos/`.
+Cliente com `design-system.md` mas sem `marca.json` nem `modelos/` foi cadastrado no método antigo: complete a Etapa 1 a partir do passo 6, com as referências que já estão em `exemplos/`. Antes, faça a Rodada 1: pergunte o que a marca já tem e de onde vem a vibe.
 
 ---
 
 ## Etapa 1: cadastrar o cliente
 
-### 1. Recolher o material
-Peça de uma vez, como em `references/conversa.md`: nome e segmento, a pasta com as **artes de referência** (de 5 a 20), a logo em PNG de fundo transparente ou SVG, site ou perfil, e arquivos de fonte ou manual de marca se existirem. Use o que vier sem esperar o resto. Antes de pedir, olhe a pasta da sessão: se o material já está nela (uma pasta de referências, uma de logo), diga o que achou e peça só o que falta. Crie a pasta do projeto e copie as referências para `exemplos/` e a logo para `logo/`.
+A marca é do usuário: o que ele já tem e o que ele quer passar vêm antes de qualquer leitura sua. Não monte nada antes do passo 4.
+
+### 1. Perguntar o que a marca já tem
+Com o nome do projeto, faça a primeira rodada de `references/conversa.md` ("Rodada 1"): o que a marca já tem definido (fontes, cores oficiais, família de ícones, manual ou design system, versões da logo) e **de onde vem a vibe** que os posts devem passar (o site, o Instagram, o app, as referências). Depois peça, numa mensagem só, os valores ou os arquivos de cada coisa que ele disse ter.
+
+O que o usuário der é **informado** e manda: nunca troque por uma proposta sua, nem por uma medida. Se a medida não bater com o que ele deu, vira pergunta, não correção.
+
+### 2. Recolher o material
+Peça o que ainda falta, como em `references/conversa.md`: as **artes de referência** (de 5 a 20), a logo em PNG de fundo transparente ou SVG, o site ou o perfil. Antes de pedir, olhe a pasta da sessão: se o material já está nela, diga o que achou e peça só o que falta. Crie a pasta do projeto e copie as referências para `exemplos/` e a logo para `logo/`.
 
 Com menos de 5 referências o resultado sai fraco, porque não dá para separar regra de acaso. Avise e siga, marcando mais itens como suposição.
 
 Confira de quem são as referências. Cores que não batem com a logo, marca de outro estúdio e botões de página na captura indicam **referências de terceiros**. Nesse caso diga ao usuário que o resultado tem duas fontes:
 
 - das referências vem a **estrutura**: composição, escala, hierarquia, vozes de letra, gesto gráfico, tipo de foto;
-- do material do próprio cliente (logo, peça institucional, site) vem a **identidade**: cores, logo, voz.
+- do material do próprio cliente (o que ele informou, logo, site, peça institucional) vem a **identidade**: cores, letras, ícones, logo, voz.
 
 Cor, logo, símbolo, mascote, texto, rosto e foto de terceiros nunca entram nas artes, e essas referências não são enviadas ao Magnific.
 
-### 2. Medir
+### 3. Medir e ler
 ```
 python3 -I <skill>/scripts/medir_cores.py <projeto>/exemplos --saida <projeto>/medidas.json
 ```
-Use os hex que o script devolve. Com referências de terceiros, meça o material do cliente.
+Com referências de terceiros, meça o material do cliente. Cores que o usuário informou não se medem para decidir, só para conferir.
 
-### 3. Ler cada referência e consolidar
-Siga `references/extracao.md`: uma ficha por referência, depois o que é comum, o que muda, o que fica de fora, e o **plano de modelos** (um por desenho).
+Leia cada referência e consolide seguindo `references/extracao.md`: uma ficha por referência, o que é comum, o que muda, o que fica de fora. Leia também as **fontes da vibe** que o usuário apontou (o site no navegador, o perfil, o app) e escreva em poucas palavras o que elas passam (`references/extracao.md`, "A vibe").
 
-### 4. Escrever o sistema
-Preencha `design-system.md` a partir de `templates/design-system.md`. Toda linha de cor e de letra leva a origem. O que ficou como suposição entra também em "Pendências".
+### 4. Mostrar a direção
+Antes de escrever o sistema, mostre um resumo curto e peça o de acordo, como em `references/conversa.md` ("Direção"): a identidade (o que ele informou e o que você mediu), a vibe em palavras, o que vem das referências e a ideia geral dos modelos. É aqui que o usuário corrige o rumo, antes de você montar.
 
-### 5. Escrever a base
-Crie `marca.json` (de `templates/marca.json`) com as cores, a logo e de duas a três propostas de fonte em `fontes.propostas`. Escreva `modelos/base.css` conforme `references/modelos.md`.
+### 5. Escrever o sistema
+Preencha `design-system.md` a partir de `templates/design-system.md`. Toda linha de cor, de letra e de ícone leva a origem. O que ficou como suposição entra também em "Pendências".
 
-### 6. Aprovação do sistema
-Rode `amostra`, com um título e uma frase na voz do cliente, e mostre a folha: as cores, a logo sobre cada cor e as propostas de fonte numeradas. Mostre também o plano de modelos e as suposições. Peça a aprovação como em `references/conversa.md`.
+### 6. Escrever a base
+Crie `marca.json` (de `templates/marca.json`) com as cores e a logo.
 
-Com a resposta: fixe a fonte escolhida em `marca.json` (`titulo`, `texto`, `url`) e no `base.css`, corrija o que o usuário apontou e rode `aprovar <projeto> sistema`.
+- **Fontes:** se o usuário informou, elas vão direto em `fontes.titulo`, `fontes.texto` e `fontes.url` (Google Fonts) ou `fontes.arquivos` (arquivos da marca, copiados para `<projeto>/fontes/`). Só se ele não tem fonte, ponha de duas a três propostas em `fontes.propostas`.
+- **Ícones:** a família informada vai para o `design-system.md`. Os ícones que um modelo usa são copiados da família, em SVG, para `<projeto>/icones/` (`references/modelos.md`, "Ícones"). Nunca desenhe ícone à mão quando a marca tem família.
+
+Escreva `modelos/base.css` conforme `references/modelos.md`.
+
+### 7. Aprovação do sistema
+Rode `amostra`, com um título e uma frase na voz do cliente, e mostre a folha: as cores, a logo sobre cada cor e as fontes (as informadas, ou as propostas numeradas). Mostre também o plano de modelos e as suposições. Peça a aprovação como em `references/conversa.md`.
+
+Com a resposta: fixe a fonte em `marca.json` e no `base.css` (se havia propostas), corrija o que o usuário apontou e rode `aprovar <projeto> sistema`.
 
 Um erro de leitura que passa daqui se repete em todos os modelos.
 

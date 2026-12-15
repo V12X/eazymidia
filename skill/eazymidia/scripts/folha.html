@@ -53,10 +53,13 @@
     }
     add('<p class="am-t">' + (A.propostas.length > 1 ? 'Propostas de fonte' : 'Fontes') + '</p>');
     var esperas = [];
+    /* fontes que a marca mandou em arquivo (fontes/): entram na amostra como entram na arte */
+    var faces = ((m.fontes || {}).arquivos || []).map(function (a) { return '@font-face { font-family: "' + a.familia + '"; src: url("' + a.src + '"); font-weight: ' + (a.peso || 400) + '; font-style: ' + (a.estilo || 'normal') + '; }'; }).join('\n');
+    if (faces) { var st = document.createElement('style'); st.textContent = faces; document.head.appendChild(st); }
     A.propostas.forEach(function (f, i) {
       if (f.url) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = f.url; esperas.push(new Promise(function (r) { lk.onload = lk.onerror = r; setTimeout(r, 8000); })); document.head.appendChild(lk); }
       var d = add('<div class="am-f"><b></b><div><p class="t"></p><p class="x"></p><small></small></div></div>');
-      txt(d.querySelector('b'), String(i + 1));
+      if (A.propostas.length > 1) txt(d.querySelector('b'), String(i + 1)); else d.querySelector('b').remove();
       var t = txt(d.querySelector('.t'), A.titulo), x = txt(d.querySelector('.x'), A.texto);
       t.style.fontFamily = '"' + f.titulo + '", sans-serif'; x.style.fontFamily = '"' + (f.texto || f.titulo) + '", serif';
       if (f.pesoTitulo) t.style.fontWeight = f.pesoTitulo; if (f.caixaAlta) t.style.textTransform = 'uppercase';
