@@ -3,7 +3,7 @@
    encaixa o texto na caixa que o modelo reservou e mede o resultado. Ele não conhece nenhuma marca. */
 (function () {
   'use strict';
-  var ALTURAS = { '4:5': 1350, '1:1': 1080, '9:16': 1920 };
+  var ALTURAS = { '4:5': 1350, '3:4': 1440, '1:1': 1080, '9:16': 1920 };
   var LARGURA = 1080;
 
   function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -28,7 +28,6 @@
     var slot = (mod.fotos || []).filter(function (x) { return x.k === k; })[0] || {}, lib = marca.fotos || [];
     var quer = (s.fotos && s.fotos[k]) || slot.exemplo;
     var f = lib.filter(function (x) { return x.k === quer; })[0];
-    if (!f && !(s.fotos && s.fotos[k])) f = lib[0];
     return f ? f.src : (slot.tipo === 'recorte' ? RECORTE_VAZIO : FOTO_VAZIA);
   }
 
@@ -123,7 +122,17 @@
     var E = escala || 1, R = art.getBoundingClientRect(), H = ALTURAS[s.formato], safe = s.formato === '9:16' ? Math.round(H * 0.14) : 0;
     var pk = art.querySelector('.pk');
     var caixa = function (r) { return { l: (r.left - R.left) / E, t: (r.top - R.top) / E, r: (r.right - R.left) / E, b: (r.bottom - R.top) / E, w: r.width / E, h: r.height / E }; };
-    var a = { formato: s.formato, variacao: s.variacao || '', rotulo: s.rotulo || '', estouros: [], letras: [], fora: [], seguranca: [], sobrepostos: [], vazios: [], fotosFalhas: 0, semConteudo: !pk.children.length };
+    var a = { formato: s.formato, variacao: s.variacao || '', rotulo: s.rotulo || '', estouros: [], letras: [], fora: [], seguranca: [], sobrepostos: [], vazios: [], fotosFalhas: 0, esticadas: [], textos: [], grade: [], semConteudo: !pk.children.length };
+
+    /* para o contraste: a cor com a transparência de quem está em volta, se está girado e onde cai na folha */
+    var acima = function (el, fn) { for (var e = el; e && e !== art; e = e.parentElement) fn(getComputedStyle(e)); };
+    var corTodo = function (c, el) { if (!c) return null; var o = 1; acima(el, function (cs) { o *= +cs.opacity; }); return { r: c.r, g: c.g, b: c.b, a: c.a * o }; };
+    var visivelTodo = function (el) { var v = getComputedStyle(el).visibility !== 'hidden'; acima(el, function (cs) { if (cs.display === 'none' || +cs.opacity === 0) v = false; }); return v; };
+    var girado = function (el) { var g = false; acima(el, function (cs) { if (cs.transform && cs.transform !== 'none' && Math.abs(new DOMMatrix(cs.transform).b) > 0.02) g = true; }); return g; };
+    var naFolha = function (r, corte) { var l = Math.max(r.left, R.left), t = Math.max(r.top + r.height * corte, R.top); return { x: l + window.scrollX, y: t + window.scrollY, w: Math.min(r.right, R.right) - l, h: Math.min(r.bottom - r.height * corte, R.bottom) - t }; };
+
+    /* quantas vezes a imagem foi ampliada em relação ao arquivo: acima de 1 ela começa a perder nitidez */
+    var ampliou = function (k, w, h, nw, nh, ajuste) { if (!nw || !nh || w < 4 || h < 4) return; var v = ajuste === 'contain' || ajuste === 'scale-down' ? Math.min(w / nw, h / nh) : Math.max(w / nw, h / nh); a.esticadas.push({ k: k, vezes: Math.round(v * 100) / 100, largura: nw, altura: nh }); };
 
     /* campos: estouro, encolhimento, saída da arte, área segura, sobreposição */
     var cx = [];
@@ -140,13 +149,24 @@
     });
     [].forEach.call(art.querySelectorAll('.logo'), function (el) {
       var c = caixa(el.getBoundingClientRect());
+      if (c.w > 4 && visivelTodo(el) && marca.logo && marca.logo.src) {
+        a.textos.push({ k: 'logo', campo: true, trecho: '', px: 999, forte: true, cor: corTodo(corDe(getComputedStyle(el).color), el), girado: girado(el), caixas: [naFolha(el.getBoundingClientRect(), 0)] });
+        if (!/\.svg$/i.test(marca.logo.src)) ampliou('logo', el.offsetWidth, el.offsetHeight, marca.logo.largura, marca.logo.altura, 'contain');
+      }
       if (c.w > 4) { cx.push({ k: 'logo', c: c }); if (safe && (c.t < safe - 6 || c.b > H - safe + 6)) a.seguranca.push({ k: 'logo', lado: c.t < safe ? 'de cima' : 'de baixo', px: Math.round(c.t < safe ? safe - c.t : c.b - (H - safe)) }); }
     });
     for (var i = 0; i < cx.length; i++) for (var j = i + 1; j < cx.length; j++) {
       var A = cx[i].c, B = cx[j].c, w = Math.min(A.r, B.r) - Math.max(A.l, B.l), h = Math.min(A.b, B.b) - Math.max(A.t, B.t);
       if (w > 0 && h > 0 && w * h > 0.12 * Math.min(A.w * A.h, B.w * B.h) && cx[i].k !== cx[j].k) a.sobrepostos.push([cx[i].k, cx[j].k]);
     }
-    [].forEach.call(art.querySelectorAll('img'), function (im) { if (!im.complete || !im.naturalWidth) a.fotosFalhas++; });
+    var chaveFoto = {}; (mod.fotos || []).forEach(function (f) { var src = fotoDe(marca, mod, s, f.k); chaveFoto[src] = (marca.fotos || []).filter(function (x) { return x.src === src; }).map(function (x) { return x.k; })[0]; });
+    [].forEach.call(art.querySelectorAll('img'), function (im) {
+      if (!im.complete || !im.naturalWidth) { a.fotosFalhas++; return; }
+      var src = im.getAttribute('src') || '', cs = getComputedStyle(im), z = 1;
+      if (/^data:|\.svg$/i.test(src) || cs.display === 'none') return;
+      for (var e = im; e && e !== pk; e = e.parentElement) { var tf = getComputedStyle(e).transform; if (tf && tf !== 'none') { var m = new DOMMatrix(tf); z *= Math.hypot(m.a, m.b); } }
+      ampliou(chaveFoto[src] || 'logo', im.offsetWidth * z, im.offsetHeight * z, im.naturalWidth, im.naturalHeight, cs.objectFit);
+    });
 
     /* régua de desenho: tamanho das letras, cores e fontes usadas. A área vazia é medida depois, nos pixels do print. */
     var areaArte = LARGURA * H, fundoFoto = false, letras = [], cores = {}, fams = {};
@@ -166,6 +186,15 @@
       var c = caixa(rg.getBoundingClientRect());
       if (c.w < 1 || c.h < 1 || c.r < 0 || c.l > LARGURA || c.b < 0 || c.t > H) continue;
       letras.push(parseFloat(cs.fontSize));
+      var dono = pai.closest('[data-campo]');
+      /* a grade do perfil mostra 3:4: de um 4:5 ela corta 34 px de cada lado */
+      if (s.formato === '4:5' && dono && !pai.closest('[data-livre]') && (c.l < 34 || c.r > LARGURA - 34) && a.grade.indexOf(dono.dataset.campo) < 0) a.grade.push(dono.dataset.campo);
+      if (!pai.closest('svg') && !pai.closest('[data-apagado]') && visivelTodo(pai)) {
+        var tinta = corDe(cs.webkitTextFillColor), contorno = corDe(cs.webkitTextStrokeColor);
+        if (tinta && tinta.a < 0.05 && contorno && parseFloat(cs.webkitTextStrokeWidth) > 0) tinta = contorno;
+        tinta = corTodo(tinta, pai);
+        if (tinta && tinta.a >= 0.05) a.textos.push({ k: dono ? dono.dataset.campo : nomeDe(pai), campo: !!dono, trecho: n.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 40), px: parseFloat(cs.fontSize), forte: (parseInt(cs.fontWeight, 10) || 400) >= 700, cor: tinta, girado: girado(pai), caixas: [].map.call(rg.getClientRects(), function (r) { return naFolha(r, 0.2); }) });
+      }
       anota(cs.color, 'letra em ' + nomeDe(pai));
       var fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(); fams[fam] = (fams[fam] || 0) + 1;
     }
@@ -200,5 +229,13 @@
     return a;
   }
 
-  window.Motor = { ALTURAS: ALTURAS, html: html, encaixar: encaixar, instalar: instalar, fontesProntas: fontesProntas, medir: medir };
+  /* apaga só as letras e a logo, deixando o resto da arte como está (a cor herdada por blocos e traços não muda) */
+  function esconderTexto() {
+    var st = document.createElement('style');
+    st.textContent = '.art .pk, .art .pk * { -webkit-text-fill-color: transparent !important; -webkit-text-stroke-color: transparent !important; } .art .pk .logo { visibility: hidden !important; }';
+    document.head.appendChild(st);
+    return new Promise(function (r) { requestAnimationFrame(function () { setTimeout(function () { r(true); }, 60); }); });
+  }
+
+  window.Motor = { esconderTexto: esconderTexto, ALTURAS: ALTURAS, html: html, encaixar: encaixar, instalar: instalar, fontesProntas: fontesProntas, medir: medir };
 })();

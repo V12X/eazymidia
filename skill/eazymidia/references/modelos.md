@@ -37,12 +37,14 @@ A arte tem sempre 1080 px de largura. O `.pk` ocupa a arte inteira e corta o que
 | Classe | Tamanho | Uso |
 |---|---|---|
 | `fmt-45` | 1080 × 1350 | feed, o formato de base |
+| `fmt-34` | 1080 × 1440 | feed na proporção da grade do perfil |
 | `fmt-11` | 1080 × 1080 | quadrado |
 | `fmt-916` | 1080 × 1920 | story |
 
 - `--H` é a altura da arte.
 - `--safe` vale 269 px no story e 0 nos outros. No story, texto e logo ficam fora dos 269 px de cima e de baixo: some `var(--safe)` às distâncias de topo e de base.
-- Escreva o 4:5 e ajuste os outros com regras `.fmt-11` e `.fmt-916`. O quadrado tem 270 px a menos: quase sempre pede letra menor e menos respiro.
+- Escreva o 4:5 e ajuste os outros com regras `.fmt-34`, `.fmt-11` e `.fmt-916`. O 3:4 tem só 90 px a mais e costuma sair bem sem regra própria. O quadrado tem 270 px a menos: quase sempre pede letra menor e menos respiro.
+- A grade do perfil mostra tudo em 3:4. Um 4:5 perde 34 px de cada lado, e um quadrado, 135 px. No 4:5, deixe o texto a pelo menos 34 px das laterais; o comando sinaliza o que passar disso.
 - **Nunca fixe largura ou altura na raiz** (`.pk-{ID}` ou `.pk-{ID}.md-{MODELO}`). Altura fixa corta o quadrado e deixa uma faixa branca no story. É o erro mais comum, e o comando `checar` acusa.
 
 ## base.css
@@ -97,6 +99,7 @@ Todo bloco de texto de campo leva `data-campo="k"` e `data-fit="MÍNIMO"`:
 - Para linhas que não quebram, use um campo lista com um elemento por linha.
 - Campo lista sem `data-fit` (uma lista de itens) leva `data-campo` no elemento que envolve os itens, para a conferência medir a posição dele.
 - Bloco que sangra a borda ou passa por cima de outro **de propósito** leva `data-livre`. Sem isso a conferência trata como defeito.
+- Texto apagado **de propósito** (um número gigante quase da cor do fundo) leva `data-apagado`: o contraste dele não é medido. Nunca use em texto que precisa ser lido.
 
 ## Ícones
 

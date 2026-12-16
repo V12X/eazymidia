@@ -11,7 +11,7 @@ node <skill>/scripts/eazymidia.mjs checar   <projeto>                       escr
 node <skill>/scripts/eazymidia.mjs numerar  <projeto>                       dá número aos modelos novos
 node <skill>/scripts/eazymidia.mjs conferir <projeto> <nº>                  (ou --todos) a folha de um modelo
 node <skill>/scripts/eazymidia.mjs catalogo <projeto>                       todos os modelos numerados (--variacoes, --aprovados)
-node <skill>/scripts/eazymidia.mjs aprovar  <projeto> sistema 1 2 3b        registra o que o usuário aprovou (--desfazer)
+node <skill>/scripts/eazymidia.mjs aprovar  <projeto> sistema 1 2 3b        registra o que o usuário aprovou (--desfazer, --com-ressalva "…")
 node <skill>/scripts/eazymidia.mjs arte     <projeto>/posts/<data-tema>     o PNG do post
 ```
 
@@ -19,11 +19,11 @@ node <skill>/scripts/eazymidia.mjs arte     <projeto>/posts/<data-tema>     o PN
 
 1. **Escreva** o modelo conforme `references/modelos.md`.
 2. **`conferir`** o modelo. O comando grava a folha em `modelos/conferencia/<id>-NN.png` e imprime quatro blocos:
-   - *Medidas*: defeitos certos. Texto que não coube, campo cortado pela borda, texto ou logo na área segura do story, foto que não carregou, fonte que não carregou.
+   - *Medidas*: defeitos certos. Texto que não coube, campo cortado pela borda, texto ou logo na área segura do story, foto que não carregou, fonte que não carregou, campo ou logo que quase não aparece (contraste abaixo de 2), foto ou logo ampliada mais de 2 vezes.
    - *Régua de desenho*: números. Tamanho do título principal, a menor e a maior letra, a maior área chapada sem nada.
-   - *Sinais para olhar*: o que a régua estranhou. Não é veredito: confira na folha.
+   - *Sinais para olhar*: o que a régua estranhou, o contraste abaixo do mínimo (3 para letra grande, 4,5 para a menor), a foto ampliada de 1,3 a 2 vezes e o texto que a grade do perfil corta. Não é veredito: confira na folha.
    - *Escrita*: o que está errado nos arquivos (seletor solto, altura fixa, campo sem `data-campo`, chave que o HTML não usa).
-3. **Olhe a folha.** Abra o PNG com `Read`, e abra a referência do modelo (`de`, em `exemplos/`) logo em seguida. A folha traz o modelo nos três formatos, cada variação em 4:5 e uma peça com o texto no limite de cada campo.
+3. **Olhe a folha.** Abra o PNG com `Read`, e abra a referência do modelo (`de`, em `exemplos/`) logo em seguida. A folha traz o modelo nos quatro formatos (4:5, 3:4, 1:1 e 9:16), cada variação em 4:5 e uma peça com o texto no limite de cada campo.
 4. **Julgue pela régua** abaixo e escreva cada defeito numa frase: onde, o quê. "No 1:1, o apoio encosta na logo." Defeito sem frase não é corrigido.
 5. **Corrija** e volte ao passo 2. Compare a folha nova com a anterior: a correção resolveu sem quebrar outro formato?
 
@@ -43,7 +43,7 @@ Responda cada item olhando a folha, com a referência ao lado.
 
 | # | Pergunta | Como conferir |
 |---|---|---|
-| 1 | Os três formatos estão inteiros? | Nada cortado, nada sobreposto sem querer, sem faixa branca, área segura do story livre. As *Medidas* pegam quase tudo; a folha pega o resto |
+| 1 | Os quatro formatos estão inteiros? | Nada cortado, nada sobreposto sem querer, sem faixa branca, área segura do story livre. As *Medidas* pegam quase tudo; a folha pega o resto |
 | 2 | O título tem a escala da referência? | Compare a altura da letra com a largura da arte, nas duas imagens. A régua dá o tamanho em px. Abaixo de 90 px o comando sinaliza: só fica assim se a referência também for de letra pequena |
 | 3 | Há um ponto de entrada? | Em um segundo, o olho sabe onde começar. Se todos os textos têm peso e tamanho parecidos, não há |
 | 4 | As vozes de letra se distinguem? | Pesado contra leve, grotesca contra serifa. Duas vozes quase iguais leem como erro |
@@ -53,7 +53,7 @@ Responda cada item olhando a folha, com a referência ao lado.
 | 7 | Sobrou algo de terceiros? | Símbolo, mascote, logo, foto, frase ou nome da marca ou do estúdio de onde veio a referência. Se sobrou, sai |
 | 8 | O texto de exemplo é uma frase de verdade? | Lido de cima para baixo e da esquerda para a direita, faz sentido, está na voz da marca e fala do negócio dela. Sem erro de digitação |
 | 9 | Só as cores e as fontes da marca? | O comando lista cor fora da paleta e fonte fora do sistema |
-| 10 | O contraste do texto com o fundo passa? | Texto sobre foto precisa de véu ou de forma chapada atrás. Cor viva sobre fundo claro quase nunca passa |
+| 10 | O contraste do texto com o fundo passa? | O comando mede cada texto contra o que está atrás dele, na foto de exemplo. Outra foto muda o resultado: texto sobre foto precisa de véu ou de forma chapada atrás. Cor viva sobre fundo claro quase nunca passa |
 | 11 | As variações funcionam? | Cada uma legível e com a mesma composição. Variação que muda o desenho é outro modelo |
 | 12 | Aguenta texto maior? | Na peça "texto no limite", nada estoura nem encolhe até ficar irreconhecível. Se encolhe demais, baixe o `max` do campo |
 | 13 | Colocado ao lado da referência, é o mesmo desenho com outra identidade? | Se parece um layout genérico com as cores da marca, volte à frase da ideia do desenho |
@@ -68,7 +68,12 @@ Com todos os modelos prontos, rode `numerar` e `catalogo` e olhe a folha:
 
 ## Aprovação
 
-O comando `aprovar` anota o que o usuário aprovou: o sistema, um modelo (`3`) ou uma variação (`3b`). Ele não julga nada, por isso só roda depois de o usuário dizer, com as palavras dele, o que aprova. Ele recusa modelo que nunca passou pela conferência e modelo que mudou depois da última folha: nos dois casos, confira e mostre a folha nova antes.
+O comando `aprovar` anota o que o usuário aprovou: o sistema, um modelo (`3`) ou uma variação (`3b`). Ele não julga nada, por isso só roda depois de o usuário dizer, com as palavras dele, o que aprova. Ele recusa:
+
+- modelo que nunca passou pela conferência, ou que mudou depois da última folha: confira e mostre a folha nova antes;
+- modelo com defeito medido na última folha: corrija. Só se o usuário viu o defeito e disse que aceita, use `--com-ressalva "o defeito, e por que ele aceitou"`. A ressalva fica anotada e aparece em `modelos`. Nunca decida a ressalva sozinho.
+
+**O que foi aprovado fica guardado.** A aprovação grava uma impressão digital de cada variação: o desenho, a parte do `base.css` que o modelo usa, as fontes e a logo. Se algo disso muda depois, `modelos` avisa e `arte` não gera o post até o modelo ser conferido e aprovado de novo. Não conta como mudança: copiar a pasta, criar uma variação nova, acrescentar cor, fonte ou classe que o modelo não usa. Modelo aprovado antes de isso existir continua gerando post, com um aviso; conferir e aprovar de novo tira o aviso.
 
 Mudar o desenho de um modelo aprovado o devolve para revisão: `aprovar <nº> --desfazer`, corrija pelo ciclo, mostre a folha e peça a aprovação de novo.
 
@@ -76,9 +81,9 @@ Mudar o desenho de um modelo aprovado o devolve para revisão: `aprovar <nº> --
 
 O comando `arte` gera o PNG e separa o que achou em dois blocos.
 
-**Impedem a entrega** (o comando sai com erro): modelo ainda não aprovado ou retirado, texto que não coube, campo cortado, área segura invadida, foto que não existe ou não carregou, campo obrigatório vazio, fonte que não carregou. Corrija e gere de novo. Texto que não cabe se resolve encurtando o texto, não mexendo no modelo.
+**Impedem a entrega** (o comando sai com erro). Sem gerar o PNG: modelo ainda não aprovado, retirado ou que mudou depois de aprovado, campo não preenchido (sairia o texto de exemplo), formato que não existe. Gerando o PNG, só para ver: `[confirmar]` no texto, campo ou logo que quase não aparece, foto ampliada mais de 2 vezes, texto que não coube, campo cortado, área segura invadida, foto que não existe ou não carregou, campo obrigatório vazio, fonte que não carregou. Corrija e gere de novo. Texto que não cabe se resolve encurtando o texto, não mexendo no modelo. Texto que some na foto se resolve com outra foto.
 
-**Para conferir**: variação nova ainda não aprovada, campo que ficou com o texto de exemplo, texto acima do `max`, letra que encolheu muito, variação ou campo que não existe.
+**Para conferir**: variação nova ainda não aprovada, texto igual ao de exemplo, contraste baixo, foto um pouco ampliada, texto que a grade do perfil corta, texto acima do `max`, letra que encolheu muito, variação ou campo que não existe.
 
 Depois abra o PNG e confira:
 

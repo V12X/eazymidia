@@ -26,7 +26,7 @@ Antes do primeiro envio de arquivos de uma marca, avise que eles vão para a con
 
 **Gerada.** Gere com o kit da marca. O pedido é curto: o assunto e as restrições, sempre com `sem texto, sem letras, sem logo`. Não repita paleta nem estilo no pedido, porque o kit já leva. Diga o que o modelo precisa da foto, que está na `dica` do espaço de foto: onde o assunto fica e onde a imagem precisa estar calma para receber o texto ("assunto no alto, terço de baixo escuro e limpo").
 
-Peça a proporção do espaço de foto do modelo. Foto de fundo que serve aos três formatos sai em 4:5 ou mais alta, com o assunto longe das bordas, porque o story corta os lados e o quadrado corta em cima e embaixo.
+Peça a proporção do espaço de foto do modelo. Foto de fundo precisa de pelo menos 1080 px de largura (para o story, 1920 de altura): ampliada, perde nitidez, e acima de 2 vezes o comando `arte` recusa. Foto que serve a todos os formatos sai em 4:5 ou mais alta, com o assunto longe das bordas, porque o story corta os lados e o quadrado corta em cima e embaixo.
 
 **Foto do cliente.** Envie e trate em vez de gerar: recorte de fundo, ajuste de luz, expansão para caber no espaço. O produto, o prato, o imóvel e as pessoas precisam ser os reais.
 

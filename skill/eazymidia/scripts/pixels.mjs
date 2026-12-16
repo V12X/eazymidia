@@ -1,4 +1,4 @@
-/* Lê o print da folha (PNG) e mede, nos pixels, a maior área chapada sem nada de cada peça.
+/* Lê o print da folha (PNG) e mede, nos pixels, a maior área chapada sem nada de cada peça e o contraste de cada texto.
    Chapada = quadradinhos de 30 px da arte em que a cor não muda. Foto, texto, retícula e traço quebram a área. */
 import { inflateSync } from 'node:zlib';
 
@@ -60,4 +60,29 @@ export function maiorChapado(img, quadro, escala, seguro) {
   const hex = '#' + [melhor.id >> 16, (melhor.id >> 8) & 255, melhor.id & 255].map((v) => ('0' + Math.min(255, v * 12).toString(16)).slice(-2)).join('').toUpperCase();
   const k = cel / escala;
   return { pct: Math.round(100 * melhor.area / total), x: Math.round(melhor.x * k), y: Math.round(melhor.y * k), w: Math.round(melhor.w * k), h: Math.round(melhor.h * k), cor: hex };
+}
+
+/* Contraste de cada texto com o que está atrás dele. img: o print sem as letras. textos: cor e lugar de cada trecho, medidos na página.
+   Vale o pior quarto da área (texto sobre foto pode sumir só de um lado); em texto girado vale a metade, porque a caixa pega o entorno.
+   Letra grande (66 px, ou 52 em negrito, que no celular dão os 24 e 18,7 da norma) pede 3; a menor pede 4,5. */
+const canal = new Float64Array(256).map((_, i) => { const v = i / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+const luz = (r, g, b) => 0.2126 * canal[r] + 0.7152 * canal[g] + 0.0722 * canal[b];
+export function contrastes(img, textos) {
+  const pior = new Map();
+  for (const t of textos) {
+    const vs = [], a = Math.min(1, t.cor.a), mix = (f, b) => Math.max(0, Math.min(255, Math.round(f * a + b * (1 - a))));
+    for (const q of t.caixas) {
+      const x1 = Math.min(img.w, Math.floor(q.x + q.w)), y1 = Math.min(img.h, Math.floor(q.y + q.h)), passo = Math.max(1, Math.floor(Math.sqrt(q.w * q.h / 6000)));
+      for (let y = Math.max(0, Math.ceil(q.y)); y < y1; y += passo) for (let x = Math.max(0, Math.ceil(q.x)); x < x1; x += passo) {
+        const i = (y * img.w + x) * img.c, r = img.d[i], g = img.c > 2 ? img.d[i + 1] : r, b = img.c > 2 ? img.d[i + 2] : r;
+        const lf = luz(r, g, b), lt = luz(mix(t.cor.r, r), mix(t.cor.g, g), mix(t.cor.b, b));
+        vs.push((Math.max(lf, lt) + 0.05) / (Math.min(lf, lt) + 0.05));
+      }
+    }
+    if (!vs.length) continue;
+    vs.sort((x, y) => x - y);
+    const valor = Math.floor(vs[Math.floor((vs.length - 1) * (t.girado ? 0.5 : 0.25))] * 10) / 10, minimo = t.px >= 66 || (t.forte && t.px >= 52) ? 3 : 4.5, m = pior.get(t.k);
+    if (!m || valor / minimo < m.valor / m.minimo) pior.set(t.k, { k: t.k, campo: t.campo, trecho: t.trecho, valor, minimo });
+  }
+  return [...pior.values()];
 }

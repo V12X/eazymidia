@@ -33,7 +33,7 @@ export function limparHTML(html) {
   return { texto: h.trim(), avisos };
 }
 
-function partirSeletores(s) {
+export function partirSeletores(s) {
   const out = []; let nivel = 0, ini = 0;
   for (let i = 0; i < s.length; i++) {
     const c = s[i];

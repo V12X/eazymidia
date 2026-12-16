@@ -74,7 +74,7 @@ Só a parte que se aplica entra na mensagem. Se a pessoa não tem nada definido,
 | Para quem a marca fala? | as opções que o material sugerir |
 | Que tipos de post ela publica? (várias) | Promoção e oferta · Dica e conteúdo · Institucional e bastidor · Depoimento e resultado |
 | De onde vêm as fotos? | Fotos reais do negócio · Geradas no estilo das referências · As duas |
-| Em que formatos? (várias) | Feed 4:5 · Quadrado · Story |
+| Em que formatos? (várias) | Feed 4:5 · Feed 3:4 (aparece inteiro na grade do perfil) · Quadrado · Story |
 
 **Direção** (antes de escrever o sistema). Mostre, em poucas linhas:
 

@@ -14,7 +14,7 @@ O texto da arte preenche os campos do modelo escolhido. O comando `modelos` list
 - o `exemplo` mostra o tamanho e o ritmo para os quais o desenho foi feito. Texto novo com o mesmo número de linhas e tamanho parecido sai tão bem quanto ele;
 - a quebra de linha é sua (`\n` no `arte.json`). Quebre onde a frase respira, sem deixar palavra sozinha na última linha;
 - a ênfase vai entre asteriscos (`*palavra*`), na palavra que carrega a ideia. Uma ênfase por campo, salvo o exemplo mostrar outra coisa;
-- campo que não se aplica vai vazio (`""`). Não deixe o texto de exemplo do modelo passar para a arte.
+- campo que não se aplica vai vazio (`""`). Campo esquecido trava o comando `arte`: ele não gera o PNG com o texto de exemplo do modelo.
 
 Se o texto não cabe, encurte o texto. O motor diminui a letra até o mínimo do modelo, mas letra encolhida enfraquece o desenho, e a conferência avisa.
 
@@ -29,7 +29,7 @@ Quando o modelo não tem campo para o que o pedido precisa dizer (um preço, um 
 1. **Primeira linha**: o gancho, em até 125 caracteres, porque o resto fica atrás do "mais".
 2. **Corpo**: de 2 a 5 frases curtas, com quebra de linha entre as ideias.
 3. **Chamada para a ação**: uma só, clara (comentar, chamar no WhatsApp, link na bio, salvar).
-4. **Hashtags**: de 3 a 8, específicas do tema e do lugar. Hashtag genérica demais não ajuda.
+4. **Hashtags**: de 3 a 5, específicas do tema e do lugar. Cinco é o limite do Instagram por post desde dezembro de 2025, e vale também para a marca que costumava usar mais. Hashtag genérica demais não ajuda.
 
 Entregue a legenda num bloco de código, pronta para copiar, com as hashtags no fim.
 
@@ -39,7 +39,7 @@ Não invente nada que o cliente teria de cumprir ou que o público possa conferi
 
 - pergunte, quando é o centro do post (a promoção sem o preço);
 - ou escreva sem o dado, quando ele é acessório;
-- ou marque `[confirmar: horário de sábado]` e avise na entrega que a arte não está pronta para publicar.
+- ou marque `[confirmar: horário de sábado]` e avise na entrega que a arte não está pronta para publicar. Na arte, o comando gera o PNG para o usuário ver, mas acusa que ela não pode ser entregue. Na legenda o comando não olha: confira você.
 
 Segmentos regulados (saúde, estética, advocacia, finanças) têm regras próprias de publicidade. Evite promessa de resultado e antes-e-depois, e avise o usuário quando o pedido tocar nisso.
 

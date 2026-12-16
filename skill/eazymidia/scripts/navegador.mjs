@@ -63,7 +63,8 @@ export async function abrirNavegador() {
   const { sessionId: sid } = await cmd('Target.attachToTarget', { targetId, flatten: true });
   await cmd('Page.enable', {}, sid); await cmd('Runtime.enable', {}, sid);
 
-  /* abre a folha, espera ela dizer que terminou (window.__diag) e salva o print */
+  /* abre a folha, espera ela dizer que terminou (window.__diag) e salva o print. Devolve também, em diag.fundo, um segundo
+     print sem as letras e sem a logo: é nele que se mede o contraste do texto com o que está atrás. */
   async function fotografar(url, arquivo, largura, altura) {
     await cmd('Emulation.setDeviceMetricsOverride', { width: largura || 1700, height: altura || 1000, deviceScaleFactor: 1, mobile: false }, sid);
     await cmd('Page.navigate', { url }, sid);
@@ -75,9 +76,11 @@ export async function abrirNavegador() {
     }
     if (!diag) throw new Error('A folha de render não terminou.');
     if (diag.erro) throw new Error('A folha de render falhou: ' + diag.erro);
-    const { data } = await cmd('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: altura ? largura : diag.largura, height: altura || diag.altura, scale: 1 } }, sid);
+    const print = async () => Buffer.from((await cmd('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: altura ? largura : diag.largura, height: altura || diag.altura, scale: 1 } }, sid)).data, 'base64');
+    const imagem = await print();
     await mkdir(path.dirname(arquivo), { recursive: true });
-    await writeFile(arquivo, Buffer.from(data, 'base64'));
+    await writeFile(arquivo, imagem);
+    if ((diag.artes || []).length) { await cmd('Runtime.evaluate', { expression: 'Motor.esconderTexto()', awaitPromise: true }, sid); diag.fundo = await print(); }
     return diag;
   }
   async function fechar() { try { ws.close(); } catch (e) {} proc.kill(); await new Promise((r) => setTimeout(r, 300)); await rm(perfil, { recursive: true, force: true }).catch(() => {}); }

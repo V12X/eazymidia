@@ -5,28 +5,29 @@
    node eazymidia.mjs amostra  <pasta-do-projeto> [--titulo "…"] [--texto "…"]   folha com cores, logo e propostas de fonte, para aprovar o sistema
    node eazymidia.mjs checar   <pasta-do-projeto>                    escrita dos modelos, sem abrir o navegador
    node eazymidia.mjs numerar  <pasta-do-projeto>                    dá número aos modelos que ainda não têm (número não muda depois)
-   node eazymidia.mjs conferir <pasta-do-projeto> <nº|id>|--todos    folha nos três formatos + medidas + régua de desenho
+   node eazymidia.mjs conferir <pasta-do-projeto> <nº|id>|--todos    folha em todos os formatos + medidas + régua de desenho
    node eazymidia.mjs catalogo <pasta-do-projeto> [--variacoes] [--aprovados]   folha numerada com todos os modelos
-   node eazymidia.mjs aprovar  <pasta-do-projeto> sistema|<nº>|<nº+letra>… [--desfazer]   registra o que o usuário aprovou
+   node eazymidia.mjs aprovar  <pasta-do-projeto> sistema|<nº>|<nº+letra>… [--desfazer] [--com-ressalva "…"]   registra o que o usuário aprovou
    node eazymidia.mjs arte     <pasta-do-post> [--marca <pasta>]    PNG no tamanho real a partir do arte.json
 
    Modelo se chama pelo número (3) e variação pela letra (3b). Pede Node 22 ou mais novo e o Google Chrome.
    Não envia nada para fora da máquina, a não ser o pedido das fontes quando marca.json aponta um endereço de fontes. */
-import { readFile, writeFile, readdir, mkdir, stat } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { servir, abrirNavegador } from './navegador.mjs';
 import { limparHTML, limparCSS } from './limpar.mjs';
-import { lerPNG, maiorChapado } from './pixels.mjs';
+import { lerPNG, maiorChapado, contrastes } from './pixels.mjs';
+import { impressoes } from './impressao.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const ALT = { '4:5': 1350, '1:1': 1080, '9:16': 1920 };
+const ALT = { '4:5': 1350, '3:4': 1440, '1:1': 1080, '9:16': 1920 };
 const FORMATOS = Object.keys(ALT);
 /* régua de desenho: abaixo ou acima disto a conferência chama a atenção. São sinais para olhar, não veredito. */
 /* Calibrada em dois pacotes da mesma marca, um aprovado e um reprovado pelo dono: no aprovado, 8 de 10 títulos passam de 90 px
    e nenhuma área chapada vazia passa de 20% da arte; no reprovado, 7 de 10 títulos ficam abaixo e as áreas vazias chegam a 31%. */
-const REGUA = { tituloMin: 0.083, vazioMax: 20, encolheu: 0.78, letraMin: 18 };
+const REGUA = { tituloMin: 0.083, vazioMax: 20, encolheu: 0.78, letraMin: 18, contrasteGrave: 2, esticouGrave: 2, esticouSinal: 1.3 };
 
 const args = process.argv.slice(2), cmd = args[0];
 const tem = (f) => args.includes(f);
@@ -92,6 +93,13 @@ function achar(M, ref) {
   }
   const mod = M.modelos.find((x) => x.id === t);
   return mod ? { mod } : { erro: 'não existe o modelo "' + t + '". Rode "modelos" para ver a lista.' };
+}
+/* O modelo ainda é o que o usuário aprovou? Devolve '' se é, 'mudou' se não é, 'antigo' se foi aprovado antes de a skill guardar a impressão.
+   Variação nova não tem impressão própria: vale a das outras, que mostra se o desenho em comum continua o mesmo. */
+async function situacaoReal(M, mod, k) {
+  if (!mod.impressoes) return 'antigo';
+  const agora = await impressoes(M, mod), ks = k !== undefined && mod.impressoes[k] ? [k] : Object.keys(mod.impressoes).filter((x) => agora[x]);
+  return ks.length && ks.every((x) => agora[x] === mod.impressoes[x]) ? '' : 'mudou';
 }
 async function gravarModelo(M, id, muda) {
   const arq = path.join(M.dir, 'modelos', id + '.json'), j = await json(arq);
@@ -176,9 +184,10 @@ function pecasDoModelo(mod, comLimite) {
   const todas = mod.variacoes && mod.variacoes.length ? mod.variacoes : [{ k: '', nome: '' }], out = [];
   const vs = todas.map((v, i) => Object.assign({ letra: (mod.n || '') + (todas.length > 1 ? LETRAS[i] : '') }, v)).filter((v) => !v.retirada);
   const nome = (v) => (v.letra ? v.letra + ' ' : '') + (v.nome || '');
+  /* sem quebra de linha entre os formatos e as variações: com quatro formatos por folha, o story divide a linha com elas */
   FORMATOS.forEach((f) => out.push({ rotulo: f + (nome(vs[0]) ? ' · ' + nome(vs[0]) : ''), modelo: mod.id, variacao: vs[0].k, formato: f, valores: {}, fotos: {} }));
-  vs.slice(1).forEach((v, i) => out.push({ quebra: i === 0, rotulo: '4:5 · ' + nome(v), modelo: mod.id, variacao: v.k, formato: '4:5', valores: {}, fotos: {} }));
-  if (comLimite) out.push({ quebra: vs.length < 2, limite: true, rotulo: '4:5 · texto no limite de cada campo', modelo: mod.id, variacao: vs[0].k, formato: '4:5', valores: noLimite(mod), fotos: {} });
+  vs.slice(1).forEach((v) => out.push({ rotulo: '4:5 · ' + nome(v), modelo: mod.id, variacao: v.k, formato: '4:5', valores: {}, fotos: {} }));
+  if (comLimite) out.push({ limite: true, rotulo: '4:5 · texto no limite de cada campo', modelo: mod.id, variacao: vs[0].k, formato: '4:5', valores: noLimite(mod), fotos: {} });
   return out;
 }
 
@@ -190,6 +199,9 @@ function agrupar(pares, total) {
   pares.forEach(([o, t]) => { if (!m.has(t)) m.set(t, []); if (!m.get(t).includes(o)) m.get(t).push(o); });
   return [...m].map(([t, os]) => t + (total > 1 ? (os.length === total ? ' Em todas as peças.' : ' Em: ' + os.join('; ') + '.') : ''));
 }
+const LEVE = /se sobrepõem|precisou cair/; /* defeito que não impede a entrega nem a aprovação */
+const num = (v) => String(v).replace('.', ',');
+const ampliada = (e) => (e.k === 'logo' ? 'A logo' : 'A foto "' + e.k + '"') + ' tem só ' + e.largura + ' × ' + e.altura + ' px e foi ampliada ' + num(e.vezes.toFixed(1)) + ' vezes';
 function defeitos(artes) {
   const out = [];
   artes.forEach((a) => {
@@ -201,6 +213,8 @@ function defeitos(artes) {
     a.seguranca.forEach((f) => p('"' + f.k + '" entra ' + f.px + 'px na área segura ' + f.lado + ' do story.'));
     a.vazios.forEach((k) => p('O campo "' + k + '" tem texto mas ficou sem tamanho.'));
     if (a.fotosFalhas) p(a.fotosFalhas + ' imagem não carregou.');
+    (a.esticadas || []).filter((e) => e.vezes > REGUA.esticouGrave).forEach((e) => p(ampliada(e) + ': sai borrada. Use um arquivo maior.'));
+    (a.contraste || []).filter((c) => c.campo && c.valor < REGUA.contrasteGrave).forEach((c) => p((c.k === 'logo' ? 'A logo' : 'O campo "' + c.k + '"') + ' quase não aparece: contraste de ' + num(c.valor) + ' com o que está atrás (o mínimo é ' + num(c.minimo) + ').'));
     (a.desenho ? a.desenho.fontes : []).forEach((f) => {
       if (f.carregou === 'nao') p('A fonte "' + f.familia + '" não carregou e o texto caiu numa fonte reserva.');
       if (!f.daMarca) p('Há texto em "' + f.familia + '", que não é fonte da marca.');
@@ -208,6 +222,18 @@ function defeitos(artes) {
   });
   return agrupar(out, artes.length);
 }
+/* o que não impede, mas pede um olhar: vale para a folha do modelo e para a arte */
+function alertas(artes) {
+  const out = [];
+  artes.forEach((a) => {
+    const p = (t) => out.push([onde(a), t]);
+    (a.contraste || []).filter((c) => c.valor < c.minimo && !(c.campo && c.valor < REGUA.contrasteGrave)).forEach((c) => p('Contraste baixo em ' + (c.k === 'logo' ? 'logo' : '"' + c.k + '"') + ': ' + num(c.valor) + ' (o mínimo para esse tamanho é ' + num(c.minimo) + ').'));
+    (a.esticadas || []).filter((e) => e.vezes > REGUA.esticouSinal && e.vezes <= REGUA.esticouGrave).forEach((e) => p(ampliada(e) + ': confira se a nitidez está boa.'));
+    if ((a.grade || []).length) p('Na grade do perfil, que corta 34px de cada lado do 4:5, o texto de ' + a.grade.map((k) => '"' + k + '"').join(', ') + ' perde um pedaço.');
+  });
+  return agrupar(out, artes.length);
+}
+function medirPixels(a, fundo) { a.contraste = contrastes(fundo, a.textos); delete a.textos; }
 function lugar(v, H) { const cy = (v.y + v.h / 2) / H, cx = (v.x + v.w / 2) / 1080; return (cy < 0.36 ? 'no alto' : cy > 0.64 ? 'embaixo' : 'no meio') + (v.w < 700 ? (cx < 0.4 ? ', à esquerda' : cx > 0.6 ? ', à direita' : '') : ''); }
 const vezes = (d) => (d.maiorLetra / Math.max(1, d.menorLetra)).toFixed(1).replace('.', ',');
 function nomeCor(hex, marca) {
@@ -240,10 +266,24 @@ async function comNavegador(M, fn) {
   finally { if (nav) await nav.fechar(); srv.fechar(); }
 }
 const pedido = (M, extra) => Object.assign({ marca: M.marca, base: M.base, modelos: M.modelos }, extra);
+/* as folhas de um modelo, da mais antiga à mais nova. O nome é conferido por inteiro: "cartao" não pega as folhas de "cartao-foto". */
+async function folhasDe(dir, id) {
+  const d = path.join(dir, 'modelos', 'conferencia'); if (!existsSync(d)) return [];
+  return (await readdir(d)).filter((f) => f.startsWith(id + '-') && /^\d+\.png$/.test(f.slice(id.length + 1))).map((f) => ({ n: parseInt(f.slice(id.length + 1), 10), arq: path.join(d, f) })).sort((a, b) => a.n - b.n);
+}
 async function proximaFolha(dir, id) {
-  const d = path.join(dir, 'modelos', 'conferencia'); await mkdir(d, { recursive: true });
-  const n = (await readdir(d)).filter((f) => f.indexOf(id + '-') === 0 && f.endsWith('.png')).length + 1;
-  return path.join(d, id + '-' + String(n).padStart(2, '0') + '.png');
+  const fs = await folhasDe(dir, id), d = path.join(dir, 'modelos', 'conferencia'); await mkdir(d, { recursive: true });
+  return path.join(d, id + '-' + String(fs.length ? fs[fs.length - 1].n + 1 : 1).padStart(2, '0') + '.png');
+}
+/* a última folha mostra o que está sendo aprovado, como está agora? Devolve os defeitos que ela mediu; sem folha que valha, para. */
+async function provaDaFolha(M, m, ks) {
+  const fs = await folhasDe(M.dir, m.id), de = ' Rode "conferir", olhe a folha e mostre ao usuário antes de registrar a aprovação.';
+  if (!fs.length) sair('O ' + chamar(m) + ' nunca passou pela conferência.' + de);
+  const arq = fs[fs.length - 1].arq.replace(/\.png$/, '.json'), F = existsSync(arq) ? await json(arq) : null;
+  if (!F || !F.impressoes) sair('A última folha do ' + chamar(m) + ' é de antes de a skill guardar o que foi conferido.' + de);
+  const agora = await impressoes(M, m);
+  if (ks.some((k) => F.impressoes[k] !== agora[k])) sair('O ' + chamar(m) + ' mudou depois da última folha de conferência (o desenho, o base.css, uma fonte ou a logo).' + de);
+  return { agora, defeitos: defeitos(F.artes.filter((a) => ks.includes(a.variacao))).filter((t) => !LEVE.test(t)) };
 }
 
 async function cmdChecar(dir) {
@@ -265,15 +305,15 @@ async function cmdConferir(dir, alvo) {
       const pecas = pecasDoModelo(mod, !tem('--sem-limite')), arq = await proximaFolha(M.dir, mod.id);
       srv.pedir(pedido(M, { escala: 0.5, largura: 1700, pecas }));
       const diag = await nav.fotografar(srv.base + '/folha.html', arq, 1700);
-      const img = lerPNG(await readFile(arq));
-      diag.artes.forEach((a, i) => { a.rotulo = pecas[i].rotulo; a.limite = !!pecas[i].limite; a.chapado = maiorChapado(img, a.quadro, 0.5, a.formato === '9:16' ? Math.round(ALT[a.formato] * 0.14) : 0); });
-      await writeFile(arq.replace(/\.png$/, '.json'), JSON.stringify(diag.artes, null, 1));
+      const img = lerPNG(await readFile(arq)), fundo = lerPNG(diag.fundo);
+      diag.artes.forEach((a, i) => { medirPixels(a, fundo); a.rotulo = pecas[i].rotulo; a.limite = !!pecas[i].limite; a.chapado = maiorChapado(img, a.quadro, 0.5, a.formato === '9:16' ? Math.round(ALT[a.formato] * 0.14) : 0); });
+      await writeFile(arq.replace(/\.png$/, '.json'), JSON.stringify({ impressoes: await impressoes(M, mod), artes: diag.artes }, null, 1));
       const r = regua(diag.artes, M.marca);
       diz('\n=== ' + (mod.n ? mod.n + ' · ' : '') + mod.id + ' · ' + (mod.nome || '') + ' ===');
       diz('Folha: ' + arq);
       bloco('Medidas (defeitos)', defeitos(diag.artes), 'nenhum defeito medido.');
       bloco('Régua de desenho (números)', r.linhas, 'sem números.');
-      bloco('Sinais para olhar (confira na folha se é desenho ou defeito)', r.sinais, 'nenhum pela régua.');
+      bloco('Sinais para olhar (confira na folha se é desenho ou defeito)', r.sinais.concat(alertas(diag.artes)), 'nenhum pela régua.');
       bloco('Escrita', escrita.filter((t) => t.indexOf(mod.id + ':') === 0 || !/^[\w-]+: /.test(t) || t.indexOf('base.css') === 0), 'nada a corrigir.');
     }
   });
@@ -326,10 +366,14 @@ async function cmdModelos(dir) {
   diz('Sistema: ' + (M.marca.sistema_aprovado_em ? 'aprovado em ' + M.marca.sistema_aprovado_em : 'ainda não aprovado pelo usuário'));
   diz('Modelos: ' + vivos.length + ' (' + ap.length + (ap.length === 1 ? ' aprovado, ' : ' aprovados, ') + (vivos.length - ap.length) + ' em revisão) · Fotos na biblioteca: ' + (M.marca.fotos.map((f) => f.k).join(', ') || 'nenhuma'));
   diz('Etapa: ' + (!M.marca.sistema_aprovado_em ? '1, cadastro (falta aprovar o sistema)' : !vivos.length ? '2, modelos (nenhum escrito)' : !ap.length ? '2, modelos (nenhum aprovado)' : ap.length < vivos.length ? '3, posts (com modelos ainda em revisão)' : '3, posts'));
+  const real = {}; for (const m of ap) real[m.id] = await situacaoReal(M, m);
   M.modelos.forEach((m) => {
     if (m.situacao === 'retirado') { diz('\n' + m.n + '. ' + (m.nome || m.id) + ' · retirado (o número não é reaproveitado)'); return; }
     const u = U[m.id], vs = m.variacoes || [];
     diz('\n' + (m.n || '?') + '. ' + (m.nome || m.id) + ' [' + m.id + '] · ' + (aprovado(m) ? 'aprovado' + (m.aprovado_em ? ' em ' + m.aprovado_em : '') : 'em revisão'));
+    if (real[m.id] === 'mudou') diz('   ATENÇÃO: mudou depois de aprovado. Não gera post até passar por "conferir" e o usuário aprovar de novo.');
+    if (real[m.id] === 'antigo') diz('   Aprovado antes de a skill guardar o desenho aprovado: ela não sabe dizer se mudou desde então. "conferir" e aprovar de novo resolve.');
+    if (m.ressalva) diz('   Aprovado com ressalva: ' + m.ressalva);
     diz('   Serve para: ' + (m.uso || 'não descrito'));
     if (vs.length) diz('   Variações: ' + vs.map((v, i) => v.retirada ? '' : (m.n || '') + LETRAS[i] + ' ' + v.nome + (aprovado(m) && v.aprovada === false ? ' (nova, a aprovar)' : '') + (u && u.porVar[v.k] ? ' ×' + u.porVar[v.k] : '')).filter(Boolean).join(' · '));
     diz('   Campos: ' + (m.campos || []).map((c) => c.k + (c.tipo === 'lista' ? ' (até ' + c.max + ' itens)' : ' (até ' + c.max + ')') + (c.obrigatorio ? '*' : '')).join(', ') + ((m.opcoes || []).length ? ' · Opções: ' + m.opcoes.map((o) => o.k).join(', ') : ''));
@@ -348,8 +392,10 @@ async function cmdNumerar(dir) {
 
 /* registra o que o usuário aprovou. Só depois de ele dizer que aprova: o comando não julga, anota. */
 async function cmdAprovar(dir, itens) {
-  const M = await lerMarca(dir), desfaz = tem('--desfazer'), dia = hoje();
-  itens = itens.filter((x) => x !== '--desfazer');
+  const M = await lerMarca(dir), desfaz = tem('--desfazer'), dia = hoje(), ressalva = opt('--com-ressalva');
+  if (tem('--com-ressalva') && (!ressalva || ressalva.startsWith('--') || ressalva.trim().length < 8)) sair('Escreva a ressalva entre aspas: o defeito que o usuário viu e aceitou.');
+  itens = itens.filter((x, i) => x !== '--desfazer' && x !== '--com-ressalva' && itens[i - 1] !== '--com-ressalva');
+  const semDefeito = (nome, d) => { if (d.length && !ressalva) sair('A última folha ' + nome + ' tem defeito medido:\n- ' + d.join('\n- ') + '\nCorrija e confira de novo. Se o usuário viu o defeito e aprovou assim mesmo: --com-ressalva "o defeito aceito".'); };
   if (!itens.length) sair('Diga o que aprovar: sistema, o número do modelo (3) ou da variação (3b).');
   for (const it of itens) {
     if (it === 'sistema') {
@@ -361,15 +407,18 @@ async function cmdAprovar(dir, itens) {
     const m = r.mod;
     if (r.variacao !== undefined && /[a-zA-Z]$/.test(it) && /^\d/.test(it)) {
       if (!aprovado(m)) sair('O ' + chamar(m) + ' ainda não foi aprovado: aprove o modelo antes da variação.');
-      await gravarModelo(M, m.id, (j) => { j.variacoes.forEach((v) => { if (v.k === r.variacao) { if (desfaz) v.aprovada = false; else { v.aprovada = true; v.aprovada_em = dia; } } }); });
+      let prova = null;
+      if (!desfaz) { prova = await provaDaFolha(M, m, [r.variacao]); semDefeito('da variação ' + it, prova.defeitos); if (await situacaoReal(M, m) === 'mudou') sair('O ' + chamar(m) + ' mudou depois de aprovado: aprove o modelo inteiro de novo, não só a variação.'); }
+      await gravarModelo(M, m.id, (j) => {
+        j.variacoes.forEach((v) => { if (v.k === r.variacao) { if (desfaz) v.aprovada = false; else { v.aprovada = true; v.aprovada_em = dia; if (prova.defeitos.length) v.ressalva = ressalva; else delete v.ressalva; } } });
+        if (j.impressoes) { if (desfaz) delete j.impressoes[r.variacao]; else j.impressoes[r.variacao] = prova.agora[r.variacao]; }
+      });
       diz('Variação ' + it + ': ' + (desfaz ? 'voltou para "a aprovar".' : 'aprovada em ' + dia + '.')); continue;
     }
-    if (desfaz) { await gravarModelo(M, m.id, (j) => { j.situacao = 'rascunho'; delete j.aprovado_em; }); diz(chamar(m) + ': voltou para revisão.'); continue; }
-    const dc = path.join(M.dir, 'modelos', 'conferencia'), folhas = existsSync(dc) ? (await readdir(dc)).filter((f) => f.indexOf(m.id + '-') === 0 && f.endsWith('.png')).sort() : [];
-    if (!folhas.length) sair('O ' + chamar(m) + ' nunca passou pela conferência. Rode "conferir" e olhe a folha antes de registrar a aprovação.');
-    const tf = (await stat(path.join(dc, folhas[folhas.length - 1]))).mtimeMs;
-    for (const ext of ['html', 'css']) if ((await stat(path.join(M.dir, 'modelos', m.id + '.' + ext))).mtimeMs > tf + 1000) sair('O ' + chamar(m) + ' mudou depois da última folha de conferência. Rode "conferir" de novo e mostre a folha nova antes de registrar a aprovação.');
-    await gravarModelo(M, m.id, (j) => { j.situacao = 'aprovado'; j.aprovado_em = dia; (j.variacoes || []).forEach((v) => { if (v.aprovada !== true) { v.aprovada = true; v.aprovada_em = dia; } }); });
+    if (desfaz) { await gravarModelo(M, m.id, (j) => { j.situacao = 'rascunho'; delete j.aprovado_em; delete j.impressoes; delete j.ressalva; }); diz(chamar(m) + ': voltou para revisão.'); continue; }
+    const ks = (m.variacoes || []).filter((v) => !v.retirada).map((v) => v.k), prova = await provaDaFolha(M, m, ks.length ? ks : ['']);
+    semDefeito('do ' + chamar(m), prova.defeitos);
+    await gravarModelo(M, m.id, (j) => { j.situacao = 'aprovado'; j.aprovado_em = dia; j.impressoes = prova.agora; if (prova.defeitos.length) j.ressalva = ressalva; else delete j.ressalva; (j.variacoes || []).forEach((v) => { if (v.aprovada !== true) { v.aprovada = true; v.aprovada_em = dia; } }); });
     diz(chamar(m) + ' (' + (m.nome || m.id) + '): aprovado em ' + dia + '. Variações aprovadas junto: ' + ((m.variacoes || []).filter((v) => !v.retirada).map((v) => v.nome).join(', ') || 'a única') + '.');
   }
 }
@@ -381,46 +430,57 @@ async function cmdArte(alvo) {
   const dirArte = path.dirname(arqArte), A = await json(arqArte);
   const M = await lerMarca(opt('--marca') || path.resolve(dirArte, '..', '..'));
   const telas = A.telas && A.telas.length ? A.telas : [A], formatos = A.formatos || (A.formato ? [A.formato] : ['4:5']);
-  const problemas = [], avisos = [];
-  telas.forEach((t, i) => {
+  const problemas = [], avisos = []; let parar = false;
+  const trava = (t) => { problemas.push(t); parar = true; }; /* com uma trava o PNG nem é gerado, para não ficar na pasta uma arte errada */
+  formatos.filter((f) => !ALT[f]).forEach((f) => trava('formato desconhecido: ' + f + ' (tem ' + FORMATOS.join(', ') + ').'));
+  for (const [i, t] of telas.entries()) {
     const quem = telas.length > 1 ? 'tela ' + (i + 1) + ': ' : '', r = achar(M, t.modelo || A.modelo), mod = r.mod;
-    if (!mod) { problemas.push(quem + r.erro + ' (não existe na marca)'); return; }
+    if (!mod) { trava(quem + r.erro); continue; }
     t.modelo = mod.id; t.variacao = r.variacao || t.variacao || A.variacao || ''; t.valores = t.valores || {}; t.fotos = t.fotos || {};
-    if (mod.situacao === 'retirado') problemas.push(quem + 'o ' + chamar(mod) + ' foi retirado e ainda não foi aprovado de novo.');
-    else if (!aprovado(mod) && !A.teste) problemas.push(quem + 'o ' + chamar(mod) + ' ainda não foi aprovado. Post sai só de modelo aprovado; para testar um modelo em revisão, ponha "teste": true no arte.json.');
+    if (mod.situacao === 'retirado') trava(quem + 'o ' + chamar(mod) + ' foi retirado e ainda não foi aprovado de novo.');
+    else if (!aprovado(mod) && !A.teste) trava(quem + 'o ' + chamar(mod) + ' ainda não foi aprovado. Post sai só de modelo aprovado; para testar um modelo em revisão, ponha "teste": true no arte.json.');
     const vv = (mod.variacoes || []).find((v) => v.k === t.variacao);
-    if (vv && vv.retirada) problemas.push(quem + 'a variação "' + vv.nome + '" do ' + chamar(mod) + ' foi retirada.');
+    if (vv && vv.retirada) trava(quem + 'a variação "' + vv.nome + '" do ' + chamar(mod) + ' foi retirada.');
+    if (aprovado(mod)) {
+      const real = await situacaoReal(M, mod, vv ? vv.k : ((mod.variacoes || [])[0] || { k: '' }).k);
+      if (real === 'mudou' && !A.teste) trava(quem + 'o ' + chamar(mod) + ' mudou depois de aprovado (o desenho, o base.css, uma fonte ou a logo). Rode "conferir", mostre a folha e peça a aprovação de novo.');
+      if (real === 'antigo') avisos.push(quem + 'o ' + chamar(mod) + ' foi aprovado antes de a skill guardar o desenho aprovado: ela não sabe dizer se mudou desde então.');
+    }
     if (aprovado(mod) && vv && vv.aprovada === false) avisos.push(quem + 'a variação "' + vv.nome + '" do ' + chamar(mod) + ' é nova e ainda não foi aprovada: diga isso ao usuário na entrega.');
     const campos = mod.campos || [], conhecidos = new Set([...campos, ...(mod.opcoes || [])].map((c) => c.k));
     Object.keys(t.valores).forEach((k) => { if (!conhecidos.has(k)) avisos.push(quem + 'o modelo ' + mod.id + ' não tem o campo "' + k + '": o valor foi ignorado.'); });
     if (t.variacao && !(mod.variacoes || []).some((v) => v.k === t.variacao)) avisos.push(quem + 'a variação "' + t.variacao + '" não existe no modelo ' + mod.id + ': saiu a padrão.');
     campos.forEach((c) => {
-      const dado = t.valores[c.k], v = String(dado === undefined ? '' : dado), limpo = v.replace(/\*/g, '');
-      if (dado === undefined) avisos.push(quem + 'o campo "' + c.k + '" ficou com o texto de exemplo do modelo. Preencha, ou passe "" para deixar vazio.');
-      if (c.obrigatorio && dado !== undefined && !limpo.trim()) problemas.push(quem + 'o campo obrigatório "' + c.k + '" está vazio.');
+      const falta = t.valores[c.k] === undefined || t.valores[c.k] === null, v = falta ? '' : String(t.valores[c.k]), limpo = v.replace(/\*/g, '');
+      if (falta) (A.teste ? (x) => avisos.push(x) : trava)(quem + 'o campo "' + c.k + '" não foi preenchido e sairia com o texto de exemplo do modelo. Preencha, ou passe "" para deixar vazio.');
+      else if (limpo.trim() && limpo.trim() === String(c.exemplo || '').replace(/\*/g, '').trim()) avisos.push(quem + 'o campo "' + c.k + '" está igual ao texto de exemplo do modelo: confirme que é isso mesmo.');
+      if (/\[\s*(a\s+)?confirmar|lorem ipsum|\{\{/i.test(limpo)) problemas.push(quem + 'o campo "' + c.k + '" tem um dado a confirmar ("' + limpo.replace(/\s+/g, ' ').trim().slice(0, 60) + '"). Não publique antes de trocar pelo dado certo.');
+      else if (/\[[^\]]+\]/.test(limpo)) avisos.push(quem + 'o campo "' + c.k + '" tem texto entre colchetes: confirme que não é um espaço a preencher.');
+      if (c.obrigatorio && !falta && !limpo.trim()) problemas.push(quem + 'o campo obrigatório "' + c.k + '" está vazio.');
       if (c.max && c.tipo === 'lista' && v.split('\n').filter((l) => l.trim()).length > c.max) avisos.push(quem + '"' + c.k + '" tem mais itens que os ' + c.max + ' do modelo.');
       if (c.max && c.tipo !== 'lista' && limpo.length > c.max) avisos.push(quem + '"' + c.k + '" tem ' + limpo.length + ' letras; o modelo foi desenhado para ' + c.max + '.');
     });
     (mod.fotos || []).forEach((f) => { const q = t.fotos[f.k] || f.exemplo; if (!M.marca.fotos.some((x) => x.k === q)) problemas.push(quem + 'a foto "' + q + '" (espaço ' + f.k + ') não existe em fotos/.'); else if (!t.fotos[f.k]) avisos.push(quem + 'o espaço de foto "' + f.k + '" ficou com a foto de exemplo do modelo (' + q + ').'); });
-  });
+  }
   const feitos = [], diags = [];
-  if (!problemas.some((p) => /não existe na marca|ainda não foi aprovado|foi retirad/.test(p))) await comNavegador(M, async (srv, nav) => {
+  if (!parar) await comNavegador(M, async (srv, nav) => {
     for (let i = 0; i < telas.length; i++) for (const f of formatos) {
-      if (!ALT[f]) { problemas.push('formato desconhecido: ' + f); continue; }
       const nome = (telas.length > 1 ? 'tela-' + String(i + 1).padStart(2, '0') : 'arte') + '-' + f.replace(':', 'x') + '.png', arq = path.join(dirArte, nome);
       const peca = Object.assign({}, telas[i], { formato: f, rotulo: (telas.length > 1 ? 'tela ' + (i + 1) + ', ' : '') + f });
       srv.pedir(pedido(M, { escala: 1, exata: true, largura: 1080, pecas: [peca] }));
       const diag = await nav.fotografar(srv.base + '/folha.html', arq, 1080, ALT[f]);
-      diag.artes.forEach((a) => { a.rotulo = peca.rotulo; diags.push(a); });
+      const fundo = lerPNG(diag.fundo);
+      diag.artes.forEach((a) => { medirPixels(a, fundo); a.rotulo = peca.rotulo; diags.push(a); });
       feitos.push(arq);
     }
   });
-  const d = defeitos(diags), graves = d.filter((t) => !/se sobrepõem|precisou cair/.test(t)).concat(problemas), leves = d.filter((t) => /se sobrepõem|precisou cair/.test(t)).concat(avisos);
+  const d = defeitos(diags), graves = d.filter((t) => !LEVE.test(t)).concat(problemas), leves = d.filter((t) => LEVE.test(t)).concat(alertas(diags), avisos);
   diz('Marca: ' + M.marca.nome + ' · ' + telas.length + (telas.length > 1 ? ' telas' : ' tela') + ' · formatos ' + formatos.join(', '));
   feitos.forEach((f) => diz('PNG: ' + f));
   bloco('Impedem a entrega', graves, 'nada.');
   bloco('Para conferir', leves, 'nada.');
-  diz(graves.length ? '\nA arte NÃO está pronta: corrija o que impede a entrega e gere de novo.' : '\nMedidas em ordem. Falta olhar o PNG.');
+  if (parar) diz('\nNenhum PNG foi gerado. Se já havia um nesta pasta, ele é de uma rodada anterior.');
+  diz(graves.length ? '\nA arte NÃO está pronta: corrija o que impede a entrega e gere de novo.' : A.teste ? '\nArte de TESTE ("teste": true): serve para ver o modelo, não para publicar.' : '\nMedidas em ordem. Falta olhar o PNG.');
   process.exitCode = graves.length ? 1 : 0;
 }
 
@@ -433,5 +493,5 @@ try {
   else if (cmd === 'conferir' && args[1]) await cmdConferir(args[1], args[2]);
   else if (cmd === 'catalogo' && args[1]) await cmdCatalogo(args[1]);
   else if (cmd === 'arte' && args[1]) await cmdArte(args[1]);
-  else { diz('Uso:\n  node eazymidia.mjs modelos  <pasta-do-projeto>\n  node eazymidia.mjs amostra  <pasta-do-projeto> [--titulo "…"] [--texto "…"]\n  node eazymidia.mjs checar   <pasta-do-projeto>\n  node eazymidia.mjs numerar  <pasta-do-projeto>\n  node eazymidia.mjs conferir <pasta-do-projeto> <nº|id>|--todos [--sem-limite]\n  node eazymidia.mjs catalogo <pasta-do-projeto> [--variacoes] [--aprovados]\n  node eazymidia.mjs aprovar  <pasta-do-projeto> sistema|<nº>|<nº+letra>… [--desfazer]\n  node eazymidia.mjs arte     <pasta-do-post> [--marca <pasta-do-projeto>]'); process.exitCode = 2; }
+  else { diz('Uso:\n  node eazymidia.mjs modelos  <pasta-do-projeto>\n  node eazymidia.mjs amostra  <pasta-do-projeto> [--titulo "…"] [--texto "…"]\n  node eazymidia.mjs checar   <pasta-do-projeto>\n  node eazymidia.mjs numerar  <pasta-do-projeto>\n  node eazymidia.mjs conferir <pasta-do-projeto> <nº|id>|--todos [--sem-limite]\n  node eazymidia.mjs catalogo <pasta-do-projeto> [--variacoes] [--aprovados]\n  node eazymidia.mjs aprovar  <pasta-do-projeto> sistema|<nº>|<nº+letra>… [--desfazer] [--com-ressalva "…"]\n  node eazymidia.mjs arte     <pasta-do-post> [--marca <pasta-do-projeto>]'); process.exitCode = 2; }
 } catch (e) { sair(e.message); }

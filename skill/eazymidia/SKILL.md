@@ -1,6 +1,6 @@
 ---
 name: eazymidia
-description: Cria posts e artes para redes sociais no padrão visual de cada cliente, em três etapas. Primeiro cadastra o cliente a partir de artes de referência e da logo (cores medidas, letras, tipo de foto, voz). Depois cria os modelos de arte dele, um por referência, conferidos em feed, quadrado e story, numerados para o usuário aprovar. Daí em diante, a cada briefing, entrega o post pronto (PNG, legenda e hashtags) usando só os modelos aprovados ou variações deles. Use quando o usuário pedir "criar novo projeto", "criar novo post", "cadastrar cliente", "cadastrar marca", "criar modelos a partir destas referências", "ver os modelos", "criar post", "post para [cliente]", "usa o modelo 1", "arte para Instagram", "carrossel", "story", "posts do mês", "calendário de posts", "briefing de post", "extrair o design system", "replicar o estilo destas artes", "a arte saiu fora do padrão", "corrigir o modelo", ou enviar artes de exemplo ou um briefing, mesmo sem citar a skill.
+description: Cria posts e artes para redes sociais no padrão visual de cada cliente, em três etapas. Primeiro cadastra o cliente a partir de artes de referência e da logo (cores medidas, letras, tipo de foto, voz). Depois cria os modelos de arte dele, um por referência, conferidos em feed (4:5 e 3:4), quadrado e story, numerados para o usuário aprovar. Daí em diante, a cada briefing, entrega o post pronto (PNG, legenda e hashtags) usando só os modelos aprovados ou variações deles. Use quando o usuário pedir "criar novo projeto", "criar novo post", "cadastrar cliente", "cadastrar marca", "criar modelos a partir destas referências", "ver os modelos", "criar post", "post para [cliente]", "usa o modelo 1", "arte para Instagram", "carrossel", "story", "posts do mês", "calendário de posts", "briefing de post", "extrair o design system", "replicar o estilo destas artes", "a arte saiu fora do padrão", "corrigir o modelo", ou enviar artes de exemplo ou um briefing, mesmo sem citar a skill.
 ---
 
 # Eazymídia: posts no padrão de cada cliente
@@ -157,7 +157,7 @@ O usuário responde pelos números ("aprovo 1, 2 e 5; no 3 o título maior; tira
 - **retirado**: marque `"situacao": "retirado"` no `.json`. O número não volta;
 - **falta um tipo de post**: peça uma referência e crie o modelo novo.
 
-O comando `aprovar` só roda depois de o usuário dizer o que aprova. Ele não julga: anota.
+O comando `aprovar` só roda depois de o usuário dizer o que aprova. Ele não julga o desenho, mas recusa modelo sem folha atual ou com defeito medido (`references/conferencia.md`, "Aprovação").
 
 ### 5. Salvar
 Copie `design-system.md`, `marca.json` e `modelos/` (sem `conferencia/`) para `versoes/v1/`, e crie `historico.md` a partir do modelo. Diga ao usuário que o cliente está pronto para receber briefings e ofereça um primeiro post.
@@ -182,7 +182,7 @@ Copie `design-system.md`, `marca.json` e `modelos/` (sem `conferencia/`) para `v
 
 **Carrossel**: um `arte.json` com a lista `telas`, cada tela com seu modelo e seus textos. A primeira prende, as do meio entregam uma ideia cada, a última chama para a ação. Use modelos diferentes para dar ritmo.
 
-**Outros formatos** da mesma arte saem de `"formatos": ["4:5", "9:16"]`. A foto não é gerada de novo.
+**Outros formatos** da mesma arte saem de `"formatos": ["4:5", "9:16"]` (tem `4:5`, `3:4`, `1:1` e `9:16`). A foto não é gerada de novo.
 
 **Vários posts de uma vez** (o mês, a semana):
 
@@ -197,7 +197,7 @@ Escreva o defeito numa frase e classifique:
 
 - **só este post**: mude o `arte.json` (texto, foto, variação) e gere de novo;
 - **de um modelo** (voltaria no próximo post com ele): avise o usuário de que a mudança vale para todos os próximos posts desse modelo. Com o de acordo, `aprovar <nº> --desfazer`, corrija pelo ciclo, mostre a folha nova ao lado da anterior e peça a aprovação de novo;
-- **do cliente** (vale para todos os modelos): corrija `base.css`, `marca.json` ou o `design-system.md`, rode `conferir --todos` e olhe cada folha.
+- **do cliente** (vale para todos os modelos): corrija `base.css`, `marca.json` ou o `design-system.md`, rode `conferir --todos` e olhe cada folha. Os modelos que usam o que mudou param de gerar post até o usuário ver as folhas novas e aprovar de novo: avise isso antes de mexer.
 
 Mudança de cor, fonte ou logo só com a confirmação do usuário, com o valor exato que ele der. Mudança no modelo ou no cliente gera uma versão nova (`versoes/v2/`…) e uma linha no `historico.md`.
 
