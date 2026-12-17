@@ -1,7 +1,7 @@
 # {tema}
 
 Cliente: {marca} · Data: {data} · Modelo: {nº e letra, ex. 3b} · {nome do modelo}, {nome da variação} · Formatos: {4:5, 9:16}
-Situação: entregue | aguardando confirmação de dado | aprovada | refeita
+Situação: entregue | aguardando confirmação de dado | aprovada | publicada | refeita
 
 ## Briefing
 

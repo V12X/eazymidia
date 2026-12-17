@@ -9,9 +9,12 @@
    node eazymidia.mjs catalogo <pasta-do-projeto> [--variacoes] [--aprovados]   folha numerada com todos os modelos
    node eazymidia.mjs aprovar  <pasta-do-projeto> sistema|<nº>|<nº+letra>… [--desfazer] [--com-ressalva "…"]   registra o que o usuário aprovou
    node eazymidia.mjs arte     <pasta-do-post> [--marca <pasta>]    PNG no tamanho real a partir do arte.json
+   node eazymidia.mjs publicar <pasta-do-post> [--formato 4:5] [--confirmo <código>]   ensaio da publicação no Instagram; com o código, publica
+   node eazymidia.mjs contas   [<pasta-do-projeto>]                  contas do Instagram que o token alcança
 
    Modelo se chama pelo número (3) e variação pela letra (3b). Pede Node 22 ou mais novo e o Google Chrome.
-   Não envia nada para fora da máquina, a não ser o pedido das fontes quando marca.json aponta um endereço de fontes. */
+   Não envia nada para fora da máquina, a não ser o pedido das fontes quando marca.json aponta um endereço de fontes, e o que
+   "publicar" e "contas" trocam com a Meta e o Supabase (publicar.mjs). */
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -20,6 +23,7 @@ import { servir, abrirNavegador } from './navegador.mjs';
 import { limparHTML, limparCSS } from './limpar.mjs';
 import { lerPNG, maiorChapado, contrastes } from './pixels.mjs';
 import { impressoes } from './impressao.mjs';
+import { cmdPublicar, cmdContas, sha, PROVA } from './publicar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const ALT = { '4:5': 1350, '3:4': 1440, '1:1': 1080, '9:16': 1920 };
@@ -427,7 +431,7 @@ async function cmdArte(alvo) {
   let arqArte = path.resolve(alvo || '.');
   if (!arqArte.endsWith('.json')) arqArte = path.join(arqArte, 'arte.json');
   if (!existsSync(arqArte)) sair('Não achei ' + arqArte);
-  const dirArte = path.dirname(arqArte), A = await json(arqArte);
+  const dirArte = path.dirname(arqArte), A = await json(arqArte), shaArte = sha(await readFile(arqArte));
   const M = await lerMarca(opt('--marca') || path.resolve(dirArte, '..', '..'));
   const telas = A.telas && A.telas.length ? A.telas : [A], formatos = A.formatos || (A.formato ? [A.formato] : ['4:5']);
   const problemas = [], avisos = []; let parar = false;
@@ -462,7 +466,7 @@ async function cmdArte(alvo) {
     });
     (mod.fotos || []).forEach((f) => { const q = t.fotos[f.k] || f.exemplo; if (!M.marca.fotos.some((x) => x.k === q)) problemas.push(quem + 'a foto "' + q + '" (espaço ' + f.k + ') não existe em fotos/.'); else if (!t.fotos[f.k]) avisos.push(quem + 'o espaço de foto "' + f.k + '" ficou com a foto de exemplo do modelo (' + q + ').'); });
   }
-  const feitos = [], diags = [];
+  const feitos = [], diags = [], prova = {};
   if (!parar) await comNavegador(M, async (srv, nav) => {
     for (let i = 0; i < telas.length; i++) for (const f of formatos) {
       const nome = (telas.length > 1 ? 'tela-' + String(i + 1).padStart(2, '0') : 'arte') + '-' + f.replace(':', 'x') + '.png', arq = path.join(dirArte, nome);
@@ -471,10 +475,12 @@ async function cmdArte(alvo) {
       const diag = await nav.fotografar(srv.base + '/folha.html', arq, 1080, ALT[f]);
       const fundo = lerPNG(diag.fundo);
       diag.artes.forEach((a) => { medirPixels(a, fundo); a.rotulo = peca.rotulo; diags.push(a); });
-      feitos.push(arq);
+      feitos.push(arq); (prova[f] = prova[f] || []).push({ arquivo: nome, sha: sha(await readFile(arq)) });
     }
   });
   const d = defeitos(diags), graves = d.filter((t) => !LEVE.test(t)).concat(problemas), leves = d.filter((t) => LEVE.test(t)).concat(alertas(diags), avisos);
+  /* o que "publicar" confere: de qual arte.json saíram estes PNG e o que ainda impede a entrega */
+  await writeFile(path.join(dirArte, PROVA), JSON.stringify({ quando: hoje(), arte: shaArte, teste: !!A.teste, problemas, medidas: d.filter((t) => !LEVE.test(t)), formatos: prova }, null, 1) + '\n');
   diz('Marca: ' + M.marca.nome + ' · ' + telas.length + (telas.length > 1 ? ' telas' : ' tela') + ' · formatos ' + formatos.join(', '));
   feitos.forEach((f) => diz('PNG: ' + f));
   bloco('Impedem a entrega', graves, 'nada.');
@@ -482,6 +488,14 @@ async function cmdArte(alvo) {
   if (parar) diz('\nNenhum PNG foi gerado. Se já havia um nesta pasta, ele é de uma rodada anterior.');
   diz(graves.length ? '\nA arte NÃO está pronta: corrija o que impede a entrega e gere de novo.' : A.teste ? '\nArte de TESTE ("teste": true): serve para ver o modelo, não para publicar.' : '\nMedidas em ordem. Falta olhar o PNG.');
   process.exitCode = graves.length ? 1 : 0;
+}
+
+async function publicar(alvo) {
+  const dir = path.resolve(alvo), valor = (f) => { const v = opt(f); if (tem(f) && (!v || v.startsWith('--'))) sair('Falta o valor de ' + f + '.'); return v; };
+  const ressalva = valor('--com-ressalva');
+  if (ressalva && ressalva.trim().length < 8) sair('Escreva a ressalva entre aspas: o defeito que o usuário viu e aceitou.');
+  const M = await lerMarca(opt('--marca') || path.resolve(dir.endsWith('.json') ? path.dirname(dir) : dir, '..', '..'));
+  await cmdPublicar({ dir, marca: M.marca, diz, formato: valor('--formato'), confirmo: valor('--confirmo'), ressalva, deNovo: tem('--de-novo') });
 }
 
 try {
@@ -493,5 +507,7 @@ try {
   else if (cmd === 'conferir' && args[1]) await cmdConferir(args[1], args[2]);
   else if (cmd === 'catalogo' && args[1]) await cmdCatalogo(args[1]);
   else if (cmd === 'arte' && args[1]) await cmdArte(args[1]);
-  else { diz('Uso:\n  node eazymidia.mjs modelos  <pasta-do-projeto>\n  node eazymidia.mjs amostra  <pasta-do-projeto> [--titulo "…"] [--texto "…"]\n  node eazymidia.mjs checar   <pasta-do-projeto>\n  node eazymidia.mjs numerar  <pasta-do-projeto>\n  node eazymidia.mjs conferir <pasta-do-projeto> <nº|id>|--todos [--sem-limite]\n  node eazymidia.mjs catalogo <pasta-do-projeto> [--variacoes] [--aprovados]\n  node eazymidia.mjs aprovar  <pasta-do-projeto> sistema|<nº>|<nº+letra>… [--desfazer] [--com-ressalva "…"]\n  node eazymidia.mjs arte     <pasta-do-post> [--marca <pasta-do-projeto>]'); process.exitCode = 2; }
+  else if (cmd === 'publicar' && args[1]) await publicar(args[1]);
+  else if (cmd === 'contas') await cmdContas({ diz, marca: args[1] ? (await lerMarca(args[1])).marca : null });
+  else { diz('Uso:\n  node eazymidia.mjs modelos  <pasta-do-projeto>\n  node eazymidia.mjs amostra  <pasta-do-projeto> [--titulo "…"] [--texto "…"]\n  node eazymidia.mjs checar   <pasta-do-projeto>\n  node eazymidia.mjs numerar  <pasta-do-projeto>\n  node eazymidia.mjs conferir <pasta-do-projeto> <nº|id>|--todos [--sem-limite]\n  node eazymidia.mjs catalogo <pasta-do-projeto> [--variacoes] [--aprovados]\n  node eazymidia.mjs aprovar  <pasta-do-projeto> sistema|<nº>|<nº+letra>… [--desfazer] [--com-ressalva "…"]\n  node eazymidia.mjs arte     <pasta-do-post> [--marca <pasta-do-projeto>]\n  node eazymidia.mjs publicar <pasta-do-post> [--formato 4:5] [--confirmo <código>] [--com-ressalva "…"] [--de-novo]\n  node eazymidia.mjs contas   [<pasta-do-projeto>]'); process.exitCode = 2; }
 } catch (e) { sair(e.message); }

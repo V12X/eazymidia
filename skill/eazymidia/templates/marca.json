@@ -3,6 +3,7 @@
   "nome": "Nome da Marca",
   "segmento": "",
   "site": "",
+  "instagram": "",
   "cores": [
     { "k": "primaria", "hex": "#000000", "nome": "Nome da cor", "papel": "onde ela entra" }
   ],

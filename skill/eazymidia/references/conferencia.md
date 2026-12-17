@@ -13,6 +13,8 @@ node <skill>/scripts/eazymidia.mjs conferir <projeto> <nº>                  (ou
 node <skill>/scripts/eazymidia.mjs catalogo <projeto>                       todos os modelos numerados (--variacoes, --aprovados)
 node <skill>/scripts/eazymidia.mjs aprovar  <projeto> sistema 1 2 3b        registra o que o usuário aprovou (--desfazer, --com-ressalva "…")
 node <skill>/scripts/eazymidia.mjs arte     <projeto>/posts/<data-tema>     o PNG do post
+node <skill>/scripts/eazymidia.mjs publicar <projeto>/posts/<data-tema>     ensaio da publicação no Instagram (--formato, --confirmo <código>; ver publicar.md)
+node <skill>/scripts/eazymidia.mjs contas   <projeto>                       contas do Instagram que o token alcança
 ```
 
 ## O ciclo de um modelo

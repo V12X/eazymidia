@@ -166,6 +166,12 @@ Com briefing completo, não pergunte nada: produza e mostre. Com lacuna, uma rod
 
 Quando a arte usa uma variação nova, diga: "Usei uma variação nova, a 3c (creme com faixa preta). Se gostar, eu deixo aprovada para os próximos."
 
+**Publicar.** Quando a pessoa pede para publicar, rode o ensaio e mostre, junto da arte e da legenda inteira:
+
+> Vai para o **feed de @conta**, agora. Publico?
+
+Um "ficou ótimo" à arte não é um sim a esta pergunta. Depois de publicar, responda com o link. O resto está em `references/publicar.md`.
+
 **Ajustes depois da entrega.** "Troca o título para…", "foto mais clara", "sobe o texto": mude só o que foi pedido e mostre de novo. Se o pedido muda o desenho ("título sempre maior"), avise que isso altera o modelo para todos os próximos posts e peça o de acordo antes.
 
 ## Ver os modelos

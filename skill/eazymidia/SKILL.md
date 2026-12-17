@@ -1,6 +1,6 @@
 ---
 name: eazymidia
-description: Cria posts e artes para redes sociais no padrão visual de cada cliente, em três etapas. Primeiro cadastra o cliente a partir de artes de referência e da logo (cores medidas, letras, tipo de foto, voz). Depois cria os modelos de arte dele, um por referência, conferidos em feed (4:5 e 3:4), quadrado e story, numerados para o usuário aprovar. Daí em diante, a cada briefing, entrega o post pronto (PNG, legenda e hashtags) usando só os modelos aprovados ou variações deles. Use quando o usuário pedir "criar novo projeto", "criar novo post", "cadastrar cliente", "cadastrar marca", "criar modelos a partir destas referências", "ver os modelos", "criar post", "post para [cliente]", "usa o modelo 1", "arte para Instagram", "carrossel", "story", "posts do mês", "calendário de posts", "briefing de post", "extrair o design system", "replicar o estilo destas artes", "a arte saiu fora do padrão", "corrigir o modelo", ou enviar artes de exemplo ou um briefing, mesmo sem citar a skill.
+description: Cria posts e artes para redes sociais no padrão visual de cada cliente, em três etapas. Primeiro cadastra o cliente a partir de artes de referência e da logo (cores medidas, letras, tipo de foto, voz). Depois cria os modelos de arte dele, um por referência, conferidos em feed (4:5 e 3:4), quadrado e story, numerados para o usuário aprovar. Daí em diante, a cada briefing, entrega o post pronto (PNG, legenda e hashtags) usando só os modelos aprovados ou variações deles, e publica no Instagram quando pedido. Use quando o usuário pedir "criar novo projeto", "criar novo post", "cadastrar cliente", "criar modelos a partir destas referências", "ver os modelos", "criar post", "post para [cliente]", "usa o modelo 1", "arte para Instagram", "carrossel", "story", "posts do mês", "calendário de posts", "briefing de post", "replicar o estilo destas artes", "a arte saiu fora do padrão", "corrigir o modelo", "publicar no Instagram", "posta esse post", ou enviar artes de exemplo ou um briefing, mesmo sem citar a skill.
 ---
 
 # Eazymídia: posts no padrão de cada cliente
@@ -42,7 +42,7 @@ Responda sempre em português. Fale com o usuário como em `references/conversa.
     fotos/                      a biblioteca de fotos
     modelos/                    os modelos, catalogo.png, catalogo-variacoes.png e as folhas de conferência
     versoes/v1/ …               cópias congeladas do sistema e dos modelos
-    posts/<data>-<tema>/        cada post: arte.json, arte.md e os PNG
+    posts/<data>-<tema>/        cada post: arte.json, arte.md e os PNG; conferencia.json e publicado.json, que os comandos gravam
 ```
 
 Regras da pasta:
@@ -50,7 +50,7 @@ Regras da pasta:
 - **O material do usuário não se mexe.** A skill copia as referências para `exemplos/` e a logo para `logo/`, e nunca apaga, move nem renomeia arquivo que não criou.
 - **Nome da subpasta:** o do projeto. Se já existir uma pasta com esse nome que não seja de projeto (no Mac, `Eazyleads` e `eazyleads` são a mesma pasta), use `<nome>-eazymidia/`.
 - **Projeto é achado assim:** uma subpasta da pasta da sessão com `marca.json` ou `design-system.md`. Se a própria pasta da sessão tem `marca.json`, ela é o projeto. Uma subpasta `marcas/` com clientes dentro é o jeito antigo da skill: cada cliente dela conta como um projeto.
-- **Nada sai da pasta da sessão.** Material que o usuário manda de outro lugar é copiado para dentro do projeto. Os comandos usam uma pasta temporária só para o Chrome, apagada ao terminar.
+- **Nada sai da pasta da sessão**, a não ser o post que o usuário manda publicar. Material que o usuário manda de outro lugar é copiado para dentro do projeto. Os comandos usam uma pasta temporária só para o Chrome, apagada ao terminar.
 - Se a pasta da sessão é a de um código (tem `.git`, `package.json`, `src/`), diga em uma linha que o projeto vai ficar ali dentro e que uma pasta só para mídia deixa tudo mais limpo. Siga se o usuário quiser.
 
 Os comandos estão em `<skill>/scripts/eazymidia.mjs` e pedem Node 22 ou mais novo e o Google Chrome. A lista está em `references/conferencia.md`. Se faltar um dos dois, diga isso ao usuário: dá para ler as referências e escrever o sistema, mas não para conferir modelos nem gerar arte. Quando o cliente usa fontes do Google Fonts, cada render pede as fontes ao Google; nada do cliente vai junto.
@@ -179,6 +179,7 @@ Copie `design-system.md`, `marca.json` e `modelos/` (sem `conferencia/`) para `v
 6. **Montar.** Grave `posts/<data>-<tema>/arte.json` (de `templates/arte.json`; `"modelo": "3b"`) e rode `arte` nessa pasta.
 7. **Conferir** com `references/conferencia.md`, "Conferência de cada arte". O que impede a entrega é corrigido antes de mostrar.
 8. **Entregar.** Grave `arte.md` e mostre o PNG, o modelo usado pelo número, os outros modelos em que o post também caberia, a legenda num bloco para copiar e o que ficou pendente.
+9. **Publicar**, só se o usuário pedir: `references/publicar.md`. O comando `publicar` ensaia, você mostra a conta, a arte e a legenda, e só o "sim" do usuário a isso publica.
 
 **Carrossel**: um `arte.json` com a lista `telas`, cada tela com seu modelo e seus textos. A primeira prende, as do meio entregam uma ideia cada, a última chama para a ação. Use modelos diferentes para dar ritmo.
 
@@ -215,6 +216,7 @@ Para medir, com número, se o método atinge um cliente antes de confiar nele pa
 - Nunca use em post um modelo não aprovado, nem mude o desenho de um modelo aprovado sem avisar.
 - Nada reconhecível de terceiros entra num modelo: símbolo, mascote, logo, foto, frase.
 - Nunca peça texto, letra ou logo à IA de imagem, nem "arrume" texto errado gerando a foto de novo.
+- Nunca publique sem o "sim" do usuário àquela conta, imagem e legenda, e nunca peça nem leia as chaves de publicação.
 - Nunca invente fato do negócio. O que falta vira pergunta ou fica marcado `[confirmar]` na legenda, e o post não é dado como pronto.
 - Antes do primeiro envio de arquivos de um cliente ao Magnific, avise que eles vão para a conta Magnific do usuário.
 - Se o conector Magnific não estiver disponível, diga isso. Tudo funciona sem ele, menos gerar foto nova: modelos com foto usam a biblioteca ou fotos que o usuário enviar.

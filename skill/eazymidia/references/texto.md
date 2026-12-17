@@ -39,7 +39,7 @@ Não invente nada que o cliente teria de cumprir ou que o público possa conferi
 
 - pergunte, quando é o centro do post (a promoção sem o preço);
 - ou escreva sem o dado, quando ele é acessório;
-- ou marque `[confirmar: horário de sábado]` e avise na entrega que a arte não está pronta para publicar. Na arte, o comando gera o PNG para o usuário ver, mas acusa que ela não pode ser entregue. Na legenda o comando não olha: confira você.
+- ou marque `[confirmar: horário de sábado]` e avise na entrega que a arte não está pronta para publicar. Na arte, o comando gera o PNG para o usuário ver, mas acusa que ela não pode ser entregue. Na legenda o comando `arte` não olha: confira você. O `publicar` recusa legenda com `[confirmar]`, mas só vale para quem publica por ele.
 
 Segmentos regulados (saúde, estética, advocacia, finanças) têm regras próprias de publicidade. Evite promessa de resultado e antes-e-depois, e avise o usuário quando o pedido tocar nisso.
 
