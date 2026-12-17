@@ -61,15 +61,16 @@ Os comandos estão em `<skill>/scripts/eazymidia.mjs` e pedem Node 22 ou mais no
 
 A conversa começa simples e vai guiando, como em `references/conversa.md`, "Abertura".
 
-1. **Pergunte primeiro, sem olhar nada antes:** "O que vamos fazer?", com as opções **Criar novo projeto** e **Criar novo post**. Pule a pergunta só se o pedido já disser ("post do BRX sobre apostilamento", "cadastra este cliente").
+1. **Pergunte primeiro, sem olhar nada antes:** "O que vamos fazer?", com as quatro opções **Criar novo projeto**, **Criar modelos de arte**, **Criar novo post** e **Publicar um post**, cada uma com a descrição escrita em `references/conversa.md`. Pule a pergunta só se o pedido já disser ("post do BRX sobre apostilamento", "cadastra este cliente", "publica o post de ontem").
 2. **Criar novo projeto:** siga a Etapa 1. A pasta do projeto nasce dentro da pasta da sessão.
-3. **Criar novo post:** procure os projetos na pasta da sessão.
+3. **Nas outras três**, procure os projetos na pasta da sessão.
    - nenhum: diga que esta pasta ainda não tem projeto e ofereça criar um;
    - um: é esse;
    - vários: pergunte qual, com os nomes como opções.
 
-   Rode `modelos <projeto>`. O comando diz em que etapa o projeto está, lista os modelos numerados com a situação de cada um e quantas vezes cada um foi usado. Diga isso em uma linha e siga pela etapa.
-4. Siga pela etapa:
+   Rode `modelos <projeto>`. O comando diz em que etapa o projeto está, lista os modelos numerados com a situação de cada um e quantas vezes cada um foi usado. Diga isso em uma linha.
+4. **Publicar um post:** ache o post como em `references/conversa.md`, "Publicar um post", e siga `references/publicar.md`.
+5. **Criar modelos de arte** e **Criar novo post:** siga pela etapa em que o cliente está:
 
 | O cliente tem | Vá para |
 |---|---|

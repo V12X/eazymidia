@@ -18,9 +18,18 @@ Quem usa a skill quer cadastrar um cliente uma vez e depois pedir posts sem pens
 
 A primeira mensagem é uma pergunta, antes de qualquer leitura de pasta ou de arquivo:
 
-> **O que vamos fazer?** · Criar novo projeto · Criar novo post
+> **O que vamos fazer?**
 
-Use `AskUserQuestion`, com a explicação curta em cada opção ("cadastrar uma marca a partir das artes e da logo"; "um post de um projeto que já tem modelos"). Pule a pergunta só quando o pedido já disser o que fazer.
+Use `AskUserQuestion` com as quatro opções, nesta ordem e com estes textos (quatro é o máximo que a pergunta aceita; não tire nem junte nenhuma):
+
+| Opção | Descrição |
+|---|---|
+| Criar novo projeto | Cadastrar um cliente: a marca, as referências e a aprovação do sistema visual. Ex.: "cria um projeto para a Padaria Sol" |
+| Criar modelos de arte | Montar os modelos numerados de um cliente já cadastrado, que você aprova pelo número. Ex.: "cria os modelos da Padaria Sol" |
+| Criar novo post | Fazer a arte e a legenda de um cliente que já tem modelos aprovados, sem publicar. Ex.: "post da Padaria Sol sobre o pão da manhã" |
+| Publicar um post | Pôr no Instagram um post pronto, de hoje ou de outra sessão. Mostro a conta, a arte e a legenda, e só publico depois do seu sim. Ex.: "publica o post de ontem da Padaria Sol" |
+
+Pule a pergunta só quando o pedido já disser o que fazer.
 
 Daí em diante, cada resposta leva ao próximo passo, sempre com uma linha dizendo onde está e o que vem depois.
 
@@ -29,6 +38,21 @@ Daí em diante, cada resposta leva ao próximo passo, sempre com uma linha dizen
 1. Pergunte, em texto: "Qual o nome do projeto e o que ele faz? Se tiver site ou @, manda junto."
 2. Com o nome, veja só os nomes das pastas e arquivos da sessão (sem abrir nem ler) e faça a Rodada 1 abaixo. Diga numa linha o que viu: "Vi as pastas BRAND, SITE e MODELOS. Vou criar **eazyleads/** aqui dentro e salvar tudo nela."
 3. Siga a Etapa 1 abaixo, na ordem.
+
+**Criar modelos de arte**
+
+1. Ache o projeto como em "Criar novo post", passos 1 e 2.
+2. Sistema ainda não aprovado: diga isso e continue o cadastro, porque os modelos saem dele.
+3. Sistema aprovado: siga a Etapa 2 abaixo. Se já há modelos, pergunte: aprovar os que estão em revisão, ou criar um novo a partir de uma referência.
+
+**Publicar um post**
+
+1. Ache o projeto como em "Criar novo post", passo 1.
+2. Veja os posts dele em `posts/` (ou `artes/`, nos projetos antigos), do mais novo para o mais antigo, e separe os que ainda não saíram: os que não têm `publicado.json`, ou têm sem nenhuma linha `"estado": "publicado"`. Arte de teste não entra.
+   - Nenhum: "A Padaria Sol não tem post esperando para sair." Opções: Criar novo post · Publicar de novo um que já saiu.
+   - Um, ou o que o pedido já disse: é esse.
+   - Vários: "Qual post?", com o tema e a data de até quatro, os mais novos.
+3. Siga "Publicar", no fim da Etapa 3 abaixo.
 
 **Criar novo post**
 
