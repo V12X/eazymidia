@@ -34,12 +34,19 @@ O comando não publica: arte de teste, arte com defeito, PNG que não veio do `a
 
 `marca.json` leva `"instagram": "@conta"`. Se faltar, pergunte; não deduza do nome da marca. O comando confere o @ com as contas que o token alcança, e é isso que impede o post de um cliente de sair na conta de outro.
 
+**Quando o token não alcança a conta.** Rode `contas` para ver as que ele alcança e peça ao usuário, nesta ordem:
+
+1. **Gerar outro token marcando a conta.** No app da Meta, na aba do login unificado, "Gerar token"; no login, marcar a conta nova **junto com as que já usa**, porque o token novo substitui o guardado. Depois, `guardar-chaves.sh`, com Enter nas perguntas do Supabase. Não precisa de convite de testador: basta a conta aparecer na lista do login.
+2. **Só se a conta não aparecer na lista do login**: ela não está ligada ao login do usuário nem ao portfólio empresarial dele. Ou ele liga a conta ao portfólio no Meta Business Suite, ou a adiciona como Testador do Instagram no app e aceita o convite no Instagram pela web (Permissões de sites, Apps e sites, Convites de testador). Depois, o passo 1.
+
+Rode `contas` de novo e confira que a conta entrou e que nenhuma das anteriores caiu. A conta precisa ser profissional (empresa ou criador). Gerar um token não cancela o anterior.
+
 ## Preparar (uma vez)
 
 Quem faz é o usuário, porque envolve chaves. Nunca peça nem aceite chave na conversa, e não abra o arquivo de chaves.
 
 1. **Instagram** em conta profissional (empresa ou criador). Não precisa de Página do Facebook.
-2. **App na Meta** com o caso de uso "Gerenciar mensagens e conteúdo no Instagram", na aba **login unificado**, e a permissão `instagram_content_publish`. Para contas do próprio usuário ou que ele gerencia, não precisa de análise da Meta nem de app publicado. Adicione a conta como Testador do Instagram, aceite o convite no Instagram pela web (Permissões de sites, Apps e sites, Convites de testador) e gere o token, que aparece uma vez só.
+2. **App na Meta** com o caso de uso "Gerenciar mensagens e conteúdo no Instagram", na aba **login unificado**, e a permissão `instagram_content_publish`. Para contas do próprio usuário ou que ele gerencia, não precisa de análise da Meta nem de app publicado. Crie a configuração de login na Etapa 1 da aba e gere o token, que aparece uma vez só. No login, marque todas as contas em que vai publicar: um token vale para todas. No painel, o botão de gerar aparece ao lado de uma conta adicionada como Testador do Instagram, então a primeira conta passa pelo convite; as outras não precisam (ver "Quando o token não alcança a conta").
 3. **Supabase**: um bucket **privado** chamado `eazymidia-posts`, e a chave secreta do projeto. A chave secreta dá acesso a tudo no projeto: use um projeto só para isso, nunca o de um produto no ar. A imagem fica lá por instantes, porque a Meta só aceita JPEG num endereço que ela abra.
 4. **Guardar as chaves**: `bash <skill>/scripts/guardar-chaves.sh` no terminal do usuário. Nada aparece na tela, e elas vão para `~/.config/eazymidia/publicar.env`, fora da pasta dos projetos. Cliente com login próprio na Meta: `guardar-chaves.sh <id-da-marca>`.
 5. **Testar**: `contas <projeto>` lista as contas que o token alcança, sem publicar nada.

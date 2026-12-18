@@ -192,7 +192,7 @@ export async function cmdPublicar({ dir, marca, diz, formato, confirmo, ressalva
   let alvo = null;
   if (!c.faltam.length && conta) {
     const l = await contasDoToken(c); alvo = l.find((x) => arroba(x.username) === conta);
-    if (!alvo) impede.push('o token não tem acesso a @' + conta + (l.length ? ' (tem ' + l.map((x) => '@' + x.username).join(', ') + ')' : '') + '.');
+    if (!alvo) impede.push('o token não tem acesso a @' + conta + (l.length ? ' (tem ' + l.map((x) => '@' + x.username).join(', ') + ')' : '') + '. Peça ao usuário um token novo com esta conta marcada no login (publicar.md, "Quando o token não alcança a conta").');
     else try { const n = await cota(c, alvo.id); if (n.total && n.usados >= n.total) impede.push('a conta já usou os ' + n.total + ' posts por API das últimas 24 horas.'); } catch (e) { confere.push('não consegui ler o limite diário da conta: ' + e.message); }
   }
   diz('Marca: ' + marca.nome + '\nConta: ' + (conta ? '@' + conta : 'não definida') + (alvo ? ' (confirmada na Meta)' : '') + '\nVai para: ' + tipo + (post.formato ? ' ' + post.formato : '') + (post.imagens && post.imagens.length > 1 ? ', carrossel de ' + post.imagens.length + ' telas' : ''));
